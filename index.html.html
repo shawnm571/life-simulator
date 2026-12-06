@@ -1,0 +1,5692 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>人生模擬器 v7：百歲十問 × 55題正交校準版</title>
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --bg-card: #1e293b;
+      --bg-card-hover: #283548;
+      --border: #334155;
+      --primary: #38bdf8;
+      --secondary: #818cf8;
+      --accent: #34d399;
+      --danger: #f87171;
+      --warning: #fbbf24;
+      --route: #f472b6;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+      background: radial-gradient(circle at top right, #1e1b4b, #0f172a 55%, #020617);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 18px;
+      line-height: 1.65;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 900px;
+      background: rgba(30, 41, 59, 0.93);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+
+    .header {
+      padding: 20px 26px;
+      background: linear-gradient(90deg, rgba(14, 165, 233, 0.16), rgba(129, 140, 248, 0.16));
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .header h1 {
+      font-size: 1.25rem;
+      background: linear-gradient(90deg, #38bdf8, #a5b4fc, #f472b6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 800;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--primary);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-weight: 600;
+    }
+
+    .content { padding: 26px; }
+    .hidden { display: none !important; }
+
+    /* Start Screen */
+    .hero-box { text-align: center; padding: 8px 4px 4px; }
+    .hero-box h2 { font-size: 1.8rem; margin-bottom: 10px; color: #fff; }
+    .hero-box p { color: var(--text-muted); max-width: 660px; margin: 0 auto 22px; font-size: 0.95rem; }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 13px;
+      margin-bottom: 20px;
+      text-align: left;
+    }
+
+    .feature-item {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+    }
+    .feature-item h3 { font-size: 0.92rem; color: var(--primary); margin-bottom: 5px; }
+    .feature-item p { font-size: 0.83rem; color: var(--text-muted); margin: 0; }
+
+    .pool-summary {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-group {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    button, .file-label {
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 20px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      font-family: inherit;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(14, 165, 233, 0.3);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(99, 102, 241, 0.45); }
+
+    .btn-secondary {
+      background: rgba(51, 65, 85, 0.85);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: #475569; }
+
+    .btn-merge {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(52, 211, 153, 0.4);
+    }
+    .btn-merge:hover { background: rgba(16, 185, 129, 0.28); }
+
+    .btn-share {
+      background: rgba(244, 114, 182, 0.18);
+      color: #f472b6;
+      border: 1px solid rgba(244, 114, 182, 0.45);
+    }
+    .btn-share:hover { background: rgba(244, 114, 182, 0.3); }
+
+    .btn-reset {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      font-size: 0.78rem;
+    }
+    .btn-reset:hover { color: #fff; border-color: var(--text-muted); }
+
+    input[type="file"] { display: none; }
+    .import-status { margin-top: 12px; font-size: 0.88rem; min-height: 22px; }
+
+    /* Stats Bar */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+      background: rgba(15, 23, 42, 0.7);
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+    @media (max-width: 640px) { .stats-bar { grid-template-columns: repeat(2, 1fr); } }
+
+    .stat-item { display: flex; flex-direction: column; gap: 4px; }
+    .stat-label { display: flex; justify-content: space-between; font-size: 0.79rem; color: var(--text-muted); font-weight: 600; }
+    .stat-val { color: #fff; }
+    .progress-track { height: 7px; background: #334155; border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 99px; transition: width 0.4s ease; }
+
+    /* Story Card */
+    .stage-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.87rem;
+      color: var(--primary);
+      font-weight: 700;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .tag-pill { display: inline-block; font-size: 0.76rem; padding: 3px 10px; border-radius: 6px; font-weight: 700; }
+    .tag-route { background: rgba(244, 114, 182, 0.15); color: var(--route); border: 1px solid rgba(244, 114, 182, 0.4); }
+    .tag-milestone { background: rgba(129, 140, 248, 0.18); color: #a5b4fc; border: 1px solid rgba(129, 140, 248, 0.45); }
+
+    .event-box {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 18px;
+      animation: fadeIn 0.25s ease;
+    }
+    .event-title { font-size: 1.34rem; color: #fff; margin-bottom: 10px; }
+    .event-desc { font-size: 1rem; color: #cbd5e1; white-space: pre-line; }
+
+    .options-list { display: flex; flex-direction: column; gap: 11px; }
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 15px 18px;
+      border-radius: 14px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .option-btn:hover { background: var(--bg-card-hover); border-color: var(--primary); transform: translateX(4px); }
+
+    /* Outcome Box */
+    .outcome-box {
+      background: rgba(14, 165, 233, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 16px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      animation: fadeIn 0.3s ease;
+    }
+    .outcome-title { color: var(--primary); font-size: 0.94rem; font-weight: 700; margin-bottom: 8px; }
+    .delta-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .chip { font-size: 0.78rem; padding: 3px 10px; border-radius: 99px; font-weight: 700; }
+    .chip-pos { background: rgba(52, 211, 153, 0.15); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.3); }
+    .chip-neg { background: rgba(248, 113, 113, 0.15); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.3); }
+
+    /* Ending Screen */
+    .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+    @media (max-width: 720px) { .result-grid { grid-template-columns: 1fr; } }
+
+    .result-card {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+    }
+    .mbti-code {
+      font-size: 2.7rem;
+      font-weight: 900;
+      letter-spacing: 3px;
+      background: linear-gradient(90deg, #38bdf8, #818cf8, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.1;
+    }
+    .mbti-name { font-size: 1.15rem; color: #fff; font-weight: 700; margin: 6px 0 8px; }
+    .risk-badge {
+      display: inline-block;
+      font-size: 0.8rem;
+      padding: 3px 10px;
+      border-radius: 99px;
+      background: rgba(52, 211, 153, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .axis-row { margin-bottom: 10px; }
+    .axis-labels { display: flex; justify-content: space-between; font-size: 0.81rem; color: var(--text-muted); margin-bottom: 4px; }
+    .axis-labels span.active { color: var(--primary); font-weight: 700; }
+    .axis-bar { height: 8px; background: #334155; border-radius: 99px; overflow: hidden; display: flex; }
+    .axis-left { background: linear-gradient(90deg, #0ea5e9, #38bdf8); height: 100%; }
+    .axis-right { background: linear-gradient(90deg, #818cf8, #a78bfa); height: 100%; }
+
+    .ending-title { font-size: 1.42rem; color: var(--warning); font-weight: 800; margin-bottom: 10px; }
+
+    /* Deep Analysis Card */
+    .analysis-card {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 16px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+    }
+    .analysis-card h4 { font-size: 1.01rem; color: var(--primary); margin-bottom: 12px; }
+    .analysis-section { margin-bottom: 12px; font-size: 0.91rem; color: #cbd5e1; }
+    .analysis-section:last-child { margin-bottom: 0; }
+    .analysis-section strong { color: #fff; }
+
+    /* Share Row */
+    .share-bar {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding: 14px;
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+    .toast-msg { width: 100%; text-align: center; font-size: 0.85rem; color: #34d399; min-height: 20px; }
+
+    /* Log Box */
+    .log-box {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      max-height: 200px;
+      overflow-y: auto;
+      margin-bottom: 18px;
+    }
+    .log-box h4 { font-size: 0.92rem; color: var(--primary); margin-bottom: 8px; }
+    .log-entry { font-size: 0.84rem; color: #cbd5e1; padding: 5px 0; border-bottom: 1px dashed rgba(148, 163, 184, 0.2); }
+    .log-entry:last-child { border-bottom: none; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="header">
+      <h1>人生模擬器 v7：百歲十問 × 55題正交校準版</h1>
+      <span class="badge" id="scriptSourceBadge">內建大題庫（每輪 10 題｜三選一）</span>
+    </div>
+
+    <div class="content">
+      <!-- Start Screen -->
+      <div id="startScreen">
+        <div class="hero-box">
+          <h2>沒有標準答案，用 10 個真實處境看見潛意識的你</h2>
+          <p>
+            內建 <strong>55 題 OEJTS 1.2 心理量表校準大題庫</strong>：全數採用「三選一隱藏意圖」設計，透過雙軸交錯加權無痕測評真實 <strong>MBTI</strong>；五項屬性從 <strong>0 分起步</strong>，涵蓋三條職涯主線並推進至 100 歲。
+          </p>
+
+          <div class="feature-grid">
+            <div class="feature-item">
+              <h3>🕵️ 看不出破綻的三選一</h3>
+              <p>移除刻板二分法，改測「解決危機的切入點」，讓測評回歸真實直覺。</p>
+            </div>
+            <div class="feature-item">
+              <h3>🔀 三大職涯主線分歧</h3>
+              <p>22 歲可進入「大企業穩健」、「新創冒險」或「專業深造」三條專屬故事線。</p>
+            </div>
+            <div class="feature-item">
+              <h3>🖼️ 專屬結算卡一鍵分享</h3>
+              <p>支援即時生成深色科技風 PNG 結果圖與精簡分享文案，隨時分享你的百歲人生。</p>
+            </div>
+          </div>
+
+          <div class="pool-summary" style="justify-content: center;">
+            <span id="poolStatsText">📊 目前題庫載入中...</span>
+          </div>
+
+          <div class="btn-group">
+            <button class="btn-primary" onclick="startGame()">🚀 開始百歲人生（隨機抽 10 題）</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Screen -->
+      <div id="gameScreen" class="hidden">
+        <div class="stats-bar" id="statsBar"></div>
+
+        <div class="stage-meta">
+          <span id="stageLabel">階段</span>
+          <span id="routeStatusLabel" style="color: var(--route);"></span>
+          <span id="progressLabel">第 1 / 10 題</span>
+        </div>
+
+        <div class="event-box">
+          <div id="tagRow" class="tag-row"></div>
+          <h2 class="event-title" id="eventTitle">事件標題</h2>
+          <p class="event-desc" id="eventDesc">事件內容</p>
+        </div>
+
+        <div id="optionsContainer" class="options-list"></div>
+
+        <div id="outcomeContainer" class="outcome-box hidden">
+          <div class="outcome-title">📌 抉擇結果與屬性累積</div>
+          <p id="outcomeText"></p>
+          <div id="deltaChips" class="delta-chips"></div>
+          <div style="margin-top: 18px; text-align: right;">
+            <button class="btn-primary" onclick="nextEvent()">繼續前進 ➔</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ending Screen -->
+      <div id="endScreen" class="hidden">
+        <div class="result-grid">
+          <div class="result-card">
+            <div style="font-size: 0.85rem; color: var(--primary); font-weight: 700; margin-bottom: 6px;">🧠 無痕抉擇測評：你的 MBTI 原型</div>
+            <div class="mbti-code" id="mbtiCode">INTJ</div>
+            <div class="mbti-name" id="mbtiName">建築師</div>
+            <div class="risk-badge" id="riskBadge">⚖️ 決策風格：審時度勢</div>
+            <div id="mbtiAxes"></div>
+          </div>
+
+          <div class="result-card">
+            <div style="font-size: 0.85rem; color: var(--warning); font-weight: 700; margin-bottom: 6px;">🏆 百歲結算：人生最終結局</div>
+            <div class="ending-title" id="endingTitle">傳奇結局</div>
+            <p id="endingDesc" style="font-size: 0.92rem; color: #cbd5e1; margin-bottom: 14px;"></p>
+            <div id="finalStatsSummary"></div>
+          </div>
+        </div>
+
+        <div class="analysis-card">
+          <h4>🔍 專屬深度人格與百歲決策剖析</h4>
+          <div id="deepAnalysisContent"></div>
+        </div>
+
+        <div class="share-bar">
+          <button class="btn-share" onclick="copyShareText()">📋 複製結果分享文案</button>
+          <button class="btn-primary" onclick="downloadResultCard()">🖼️ 下載專屬結果圖 (PNG)</button>
+          <div id="shareToast" class="toast-msg"></div>
+        </div>
+
+        <div class="log-box">
+          <h4>📜 你的百歲十問人生軌跡</h4>
+          <div id="lifeLogList"></div>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn-primary" onclick="restartGame()">🎲 再抽 10 題，體驗不同百歲人生</button>
+          <button class="btn-secondary" onclick="backToMenu()">🏠 返回主畫面</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="shareCanvas" width="900" height="560" class="hidden"></canvas>
+
+  <script>
+    // ==========================================
+    // 1. 內建 25 事件大題庫（全部三選一、隱藏測評意圖、雙軸加權、三職涯路線）
+    // ==========================================
+    const DEFAULT_STORY = {
+  "title": "百歲十問大題庫 v7（55 題 OEJTS 正交去相關化版）",
+  "stageDrawCount": {
+    "1": 2,
+    "2": 1,
+    "3": 2,
+    "4": 2,
+    "5": 1
+  },
+  "events": [
+    {
+      "id": "c1",
+      "stageIndex": 1,
+      "stage": "一、童年與啟蒙 (0 - 12歲)",
+      "age": 9,
+      "isMilestone": false,
+      "routeTag": null,
+      "requireFlag": null,
+      "excludeFlag": null,
+      "title": "園遊會攤位大塞車",
+      "description": "班上園遊會開張不到半小時，你們負責的飲料攤前排了長長人龍，冰塊快用完、找錢也開始手忙腳亂。身為小幫手，你當下的第一反應是？",
+      "options": [
+        {
+          "text": "立刻大聲招呼排隊客人先看菜單，並快速幫大家口頭分工誰裝冰、誰收錢",
+          "outcome": "現場氣氛瞬間活絡起來，隊伍消化得很快，老師誇你很有帶頭氣勢，但忙完後你嗓子都啞了。",
+          "stats": {
+            "wealth": 8,
+            "health": 4,
+            "wisdom": 6,
+            "social": 16,
+            "morality": 6
+          },
+          "mbti": {
+            "E": 2,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 1,
+            "P": 0
+          },
+          "risk": 0,
+          "addFlag": "c_organizer"
+        },
+        {
+          "text": "先退後一步觀察卡關點，默默把零錢分類排好、重整動線，再遞紙條提醒大家照順序做",
+          "outcome": "混亂的收銀台瞬間變得井然有序，幾乎零出錯；雖然沒什麼跟客人聊天，但效率是全班最高。",
+          "stats": {
+            "wealth": 10,
+            "health": 6,
+            "wisdom": 14,
+            "social": 4,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 0,
+            "I": 2,
+            "S": 2,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "c_systemizer"
+        },
+        {
+          "text": "靈機一動把快融化的冰塊跟果汁混成「限量特調」，邊跟同學開玩笑邊隨機應變賣完",
+          "outcome": "意外成了全校最搶手的隱藏版飲料，大家玩得超開心，只是最後結帳時帳目少算了幾十塊。",
+          "stats": {
+            "wealth": 6,
+            "health": 8,
+            "wisdom": 10,
+            "social": 12,
+            "morality": 4
+          },
+          "mbti": {
+            "E": 2,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 2
+          },
+          "risk": 1,
+          "addFlag": "c_improviser"
+        }
+      ],
+      "oejtsRef": "OEJTS-IE (群體協作 vs 獨立觀察) / JP (即興應變)"
+    },
+    {
+      "id": "c2",
+      "stageIndex": 1,
+      "stage": "一、童年與啟蒙 (0 - 12歲)",
+      "age": 10,
+      "isMilestone": false,
+      "routeTag": null,
+      "requireFlag": null,
+      "excludeFlag": null,
+      "title": "自然科的模型作業",
+      "description": "老師要求週末用家裡的回收材料做一座「能承受重量的紙橋」，下週一要當場放書本測試。打開材料袋後，你會怎麼開始？",
+      "options": [
+        {
+          "text": "先翻課本與網路上的真實橋梁照片，照著驗證過的三角形結構一步步精準量測黏貼",
+          "outcome": "你的紙橋結構紮實，最後穩穩撐住了十本字典，老師稱讚你基本功非常扎實。",
+          "stats": {
+            "wealth": 6,
+            "health": 8,
+            "wisdom": 12,
+            "social": 4,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 0,
+            "I": 1,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 1,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "c_practical"
+        },
+        {
+          "text": "不照標準範本，腦中先構思一種從沒看過的雙層懸吊造型，想試試看能不能打破紀錄",
+          "outcome": "造型驚豔全班，雖然測試時一邊先歪了，但你的創意讓老師破例給了額外加分。",
+          "stats": {
+            "wealth": 4,
+            "health": 6,
+            "wisdom": 16,
+            "social": 6,
+            "morality": 6
+          },
+          "mbti": {
+            "E": 0,
+            "I": 2,
+            "S": 0,
+            "N": 2,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": 1,
+          "addFlag": "c_innovator"
+        },
+        {
+          "text": "找住附近的同學來家裡一起邊做邊比誰的承重高，互相借膠帶順便交流做法",
+          "outcome": "兩個人吵吵鬧鬧改了好幾版，成品不算最精緻，但過程中學到了對方的小技巧，感情也更好了。",
+          "stats": {
+            "wealth": 4,
+            "health": 8,
+            "wisdom": 8,
+            "social": 16,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 2,
+            "I": 0,
+            "S": 2,
+            "N": 0,
+            "T": 0,
+            "F": 1,
+            "J": 0,
+            "P": 0
+          },
+          "risk": 0,
+          "addFlag": "c_collaborator"
+        }
+      ],
+      "oejtsRef": "OEJTS-SN (實務範本 vs 創新構想) / IE (互動交流)"
+    },
+    {
+      "id": "c3",
+      "stageIndex": 1,
+      "stage": "一、童年與啟蒙 (0 - 12歲)",
+      "age": 11,
+      "isMilestone": false,
+      "routeTag": null,
+      "requireFlag": null,
+      "excludeFlag": null,
+      "title": "大隊接力掉棒之後",
+      "description": "校慶大隊接力，平常跑得很好的隊友不小心在最後一彎掉棒，讓全班從第一名掉到第四名。回到休息區時他低著頭快哭了，你會怎麼做？",
+      "options": [
+        {
+          "text": "把焦點轉向大家一起去拍搞笑大合照，用輕鬆玩笑化解現場緊繃的氣氛",
+          "outcome": "休息區很快重新傳出笑聲，大家不再糾結名次，你也成了班上最會救場的開心果。",
+          "stats": {
+            "wealth": 4,
+            "health": 10,
+            "wisdom": 6,
+            "social": 14,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 1,
+            "J": 0,
+            "P": 1
+          },
+          "risk": 0,
+          "addFlag": "c_moodmaker"
+        },
+        {
+          "text": "冷靜幫他分析剛才交棒手勢太急的問題，約他明年提早練習把這失誤補回來",
+          "outcome": "他擦乾眼淚點頭答應，隔年你們真的雪恥奪冠；雖然當下有人覺得你太理性、少了一點安慰。",
+          "stats": {
+            "wealth": 6,
+            "health": 8,
+            "wisdom": 14,
+            "social": 6,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 1,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": 0,
+          "addFlag": "c_analyst"
+        },
+        {
+          "text": "先遞上毛巾陪他坐一下，真心安慰他「大家都看到你很拚了，這不是你的錯」",
+          "outcome": "他的眼淚終於止住，全班氣氛也緩和下來，大家覺得你是最值得信賴的暖心夥伴。",
+          "stats": {
+            "wealth": 2,
+            "health": 8,
+            "wisdom": 6,
+            "social": 16,
+            "morality": 12
+          },
+          "mbti": {
+            "E": 0,
+            "I": 1,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 2,
+            "J": 0,
+            "P": 0
+          },
+          "risk": 0,
+          "addFlag": "c_empath"
+        }
+      ],
+      "oejtsRef": "OEJTS-TF (同理共情 vs 客觀分析) / JP (彈性化解)"
+    },
+    {
+      "id": "c4",
+      "stageIndex": 1,
+      "stage": "一、童年與啟蒙 (0 - 12歲)",
+      "age": 12,
+      "isMilestone": false,
+      "routeTag": null,
+      "requireFlag": null,
+      "excludeFlag": null,
+      "title": "壓歲錢的處置方式",
+      "description": "過年拿到一筆還不錯的壓歲錢，爸媽難得說今年全權交給你決定怎麼用。看著紅包袋，你最直覺的想法是？",
+      "options": [
+        {
+          "text": "照比例分成存起來、買文具和零花三個信封，記在筆記本裡按月使用",
+          "outcome": "到了年底你還剩下一大半存款，從小就建立起清楚的金錢紀律與安全感。",
+          "stats": {
+            "wealth": 16,
+            "health": 6,
+            "wisdom": 10,
+            "social": 4,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 2,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "c_saver"
+        },
+        {
+          "text": "拿一部分請家人吃點心、買小禮物給好朋友，剩下的再交給爸媽幫忙存起來",
+          "outcome": "家裡氣氛超溫馨，朋友也驚喜不已；雖然自己手邊留下的錢較少，但你覺得分享比存數字更有意義。",
+          "stats": {
+            "wealth": 6,
+            "health": 8,
+            "wisdom": 6,
+            "social": 16,
+            "morality": 12
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 2,
+            "N": 0,
+            "T": 0,
+            "F": 2,
+            "J": 0,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "c_generous"
+        },
+        {
+          "text": "先留著不急著規劃，等未來遇到真正讓自己眼睛一亮的東西或興趣再一次投入",
+          "outcome": "半年後你迷上組裝模型，靠這筆錢買了完整工具組，雖然一度花光，但玩得非常過癮。",
+          "stats": {
+            "wealth": 8,
+            "health": 8,
+            "wisdom": 12,
+            "social": 6,
+            "morality": 6
+          },
+          "mbti": {
+            "E": 0,
+            "I": 1,
+            "S": 0,
+            "N": 1,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": 1,
+          "addFlag": "c_flexible"
+        }
+      ],
+      "oejtsRef": "OEJTS-JP (提前規劃 vs 保留彈性) / TF (人情分享)"
+    },
+    {
+      "id": "y1",
+      "stageIndex": 2,
+      "stage": "二、求學與青春 (13 - 22歲)",
+      "age": 17,
+      "isMilestone": false,
+      "routeTag": null,
+      "requireFlag": null,
+      "excludeFlag": null,
+      "title": "專題競賽前夕的重大分歧",
+      "description": "高中全國專題比賽只剩兩週，隊伍卡在關鍵瓶頸：照原本保守方案一定能順利交件但拿獎機率低；臨時改用新架構有機會奪冠，卻可能做不完。",
+      "options": [
+        {
+          "text": "力排眾議主張改用新架構，認為既然來比賽就要做出讓人眼前一亮的突破",
+          "outcome": "最後幾天全員熬夜趕工驚險過關，新架構直接拿下特優獎，但也把你的體力徹底透支。",
+          "stats": {
+            "wealth": 10,
+            "health": 0,
+            "wisdom": 18,
+            "social": 8,
+            "morality": 6
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 0,
+            "N": 2,
+            "T": 2,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": 1,
+          "addFlag": "y_visionary"
+        },
+        {
+          "text": "立刻召集全員開會腦力激盪，把時間拆成每日檢查點，看大家共識再決定要不要衝",
+          "outcome": "透過高密度溝通你們整合出折衷版，順利交件還拿到佳作，團隊合作默契大增。",
+          "stats": {
+            "wealth": 6,
+            "health": 6,
+            "wisdom": 10,
+            "social": 16,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 2,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 1,
+            "P": 0
+          },
+          "risk": 0,
+          "addFlag": "y_consensus"
+        },
+        {
+          "text": "先自己靜下來把新舊兩種方案的失敗機率與工時列成表格，用數據說服大家選最穩的方案",
+          "outcome": "你的冷靜分析避免了開天窗的災難，成品完成度極高，評審特別讚賞你們的務實度。",
+          "stats": {
+            "wealth": 8,
+            "health": 8,
+            "wisdom": 14,
+            "social": 4,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 1,
+            "N": 0,
+            "T": 2,
+            "F": 0,
+            "J": 1,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "y_logical"
+        }
+      ],
+      "oejtsRef": "OEJTS-IE (群體討論 vs 獨立評估) / SN (突破創新)"
+    },
+    {
+      "id": "y2",
+      "stageIndex": 2,
+      "stage": "二、求學與青春 (13 - 22歲)",
+      "age": 19,
+      "isMilestone": false,
+      "routeTag": null,
+      "requireFlag": null,
+      "excludeFlag": null,
+      "title": "大學分組報告的「進度落後」危機",
+      "description": "期末專題繳交前兩天，有位組員因為同時打工又遇上家裡有事，他負責的章節完全空白。眼看期限將至，你會怎麼處理？",
+      "options": [
+        {
+          "text": "以最終成果與公平為優先，立刻重新切分工作自己補完核心內容，並在互評表照實反映",
+          "outcome": "報告拿到全班最高分，教授對你的執行力印象深刻；但那位組員事後跟你形同陌路。",
+          "stats": {
+            "wealth": 8,
+            "health": 4,
+            "wisdom": 16,
+            "social": 2,
+            "morality": 10
+          },
+          "mbti": {
+            "E": 0,
+            "I": 1,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 1,
+            "P": 0
+          },
+          "risk": 0,
+          "addFlag": "y_strict"
+        },
+        {
+          "text": "先關心他的近況穩住情緒，幫他把複雜任務拆成幾個簡單步驟陪他一起趕完，互評留餘地",
+          "outcome": "報告分數中上不算頂尖，但對方由衷感激你的雪中送炭，成了你大學最鐵的朋友之一。",
+          "stats": {
+            "wealth": 4,
+            "health": 4,
+            "wisdom": 8,
+            "social": 18,
+            "morality": 12
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 1,
+            "J": 0,
+            "P": 2
+          },
+          "risk": 0,
+          "addFlag": "y_supportive"
+        },
+        {
+          "text": "主動聯繫助教說明突發狀況爭取展延一天，同時彈性調整報告架構把缺口包裝成延伸討論",
+          "outcome": "危機被你巧妙化解，既沒讓大家熬夜崩潰，也沒傷了和氣，展現出超強的臨場應變力。",
+          "stats": {
+            "wealth": 6,
+            "health": 10,
+            "wisdom": 12,
+            "social": 12,
+            "morality": 6
+          },
+          "mbti": {
+            "E": 1,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 2
+          },
+          "risk": 1,
+          "addFlag": "y_adaptable"
+        }
+      ],
+      "oejtsRef": "OEJTS-TF (客觀公平 vs 體諒處境) / JP (彈性應變)"
+    },
+    {
+      "id": "y3",
+      "stageIndex": 2,
+      "stage": "二、求學與青春 (13 - 22歲)",
+      "age": 20,
+      "isMilestone": false,
+      "routeTag": null,
+      "requireFlag": null,
+      "excludeFlag": null,
+      "title": "大學社團預算的模糊地帶",
+      "description": "擔任大型活動負責人時，你發現廠商報價與前屆留下的慣例有落差，若嚴格比價重談會延誤籌備時程；若照慣例核銷則能準時推進。",
+      "options": [
+        {
+          "text": "堅持原則重新找三家廠商比價並公開明細，寧可自己加班也不能留下模糊帳目",
+          "outcome": "你替社團省下兩成經費，建立起極高的公信力；代價是那兩週你幾乎每天忙到凌晨。",
+          "stats": {
+            "wealth": 10,
+            "health": 2,
+            "wisdom": 12,
+            "social": 6,
+            "morality": 18
+          },
+          "mbti": {
+            "E": 0,
+            "I": 2,
+            "S": 1,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "y_integrity"
+        },
+        {
+          "text": "私下找熟識的前任幹部和廠商聊聊了解背後原因，用人情談出折衷折扣以兼顧進度",
+          "outcome": "活動如期舉行且價格合理，大家都稱讚你處事圓融，沒有把場面弄僵。",
+          "stats": {
+            "wealth": 8,
+            "health": 8,
+            "wisdom": 8,
+            "social": 16,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 2,
+            "I": 0,
+            "S": 2,
+            "N": 0,
+            "T": 0,
+            "F": 2,
+            "J": 0,
+            "P": 0
+          },
+          "risk": 0,
+          "addFlag": "y_diplomat"
+        },
+        {
+          "text": "跳脫傳統外包模式，改用數位工具與系上同學自製素材，順便徹底翻新活動形式",
+          "outcome": "成本大幅降低還意外做出話題性，雖然過程狀況百出，但成了該年度最受好評的活動。",
+          "stats": {
+            "wealth": 10,
+            "health": 6,
+            "wisdom": 16,
+            "social": 10,
+            "morality": 6
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 1
+          },
+          "risk": 1,
+          "addFlag": "y_disruptor"
+        }
+      ],
+      "oejtsRef": "OEJTS-TF (原則稽核 vs 圓融協調) / SN (顛覆創新)"
+    },
+    {
+      "id": "y_milestone",
+      "stageIndex": 2,
+      "stage": "二、求學與青春 (13 - 22歲)",
+      "age": 22,
+      "isMilestone": true,
+      "routeTag": "重大路線分歧點",
+      "requireFlag": null,
+      "excludeFlag": null,
+      "title": "畢業十字路口：選擇你的職涯起點",
+      "description": "大學畢業前夕，你面前有三條截然不同的道路。這項決定將開啟你在 23 至 65 歲的專屬主線故事！",
+      "options": [
+        {
+          "text": "【專業深造線】先攻讀研究所或考取專業執照，累積不可替代的深度硬實力再進入市場",
+          "outcome": "你選擇暫時慢下來打磨核心專業，雖然起步賺錢比同齡人晚，但底氣比誰都厚實。",
+          "stats": {
+            "wealth": 6,
+            "health": 10,
+            "wisdom": 18,
+            "social": 4,
+            "morality": 10
+          },
+          "mbti": {
+            "E": 0,
+            "I": 2,
+            "S": 0,
+            "N": 1,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "route_expert"
+        },
+        {
+          "text": "【新創冒險線】加入五人前沿科技新創團隊，薪水較低但能直接參與從 0 到 1 的產品開拓",
+          "outcome": "你一腳跨入瞬息萬變的新創戰場，每天都在解沒人遇過的難題，高壓卻充滿無限可能。",
+          "stats": {
+            "wealth": 6,
+            "health": 6,
+            "wisdom": 16,
+            "social": 12,
+            "morality": 6
+          },
+          "mbti": {
+            "E": 1,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 2
+          },
+          "risk": 1,
+          "addFlag": "route_startup"
+        },
+        {
+          "text": "【大企業穩健線】加入制度完善的大型企業，從標準化流程與穩定薪資一步步往上爬",
+          "outcome": "你踏進井然有序的企業體系，獲得穩健的起薪與清晰的升遷地圖，但也得適應層層匯報。",
+          "stats": {
+            "wealth": 16,
+            "health": 10,
+            "wisdom": 8,
+            "social": 10,
+            "morality": 6
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 1,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "route_corp"
+        }
+      ],
+      "oejtsRef": "OEJTS-SN (穩健制度 vs 前沿探索) / IE (獨立深造)"
+    },
+    {
+      "id": "a_corp_1",
+      "stageIndex": 3,
+      "stage": "三、青壯年與職場 (23 - 38歲)",
+      "age": 26,
+      "isMilestone": false,
+      "routeTag": "🏢 大企業穩健線專屬",
+      "requireFlag": "route_corp",
+      "excludeFlag": null,
+      "title": "被主管收割的優化提案",
+      "description": "你花三週整理的流程自動化提案，在跨部門會議上被主管換成自己的名字報告，獲得高層大讚。會後主管私下說年底考績一定會好好回饋你。",
+      "options": [
+        {
+          "text": "找個輕鬆場合直接跟主管坦誠聊自己的職涯期待，希望下次簡報能共同掛名一起展現團隊成果",
+          "outcome": "主管愣了一下但尊重你的直率，之後確實開始把露臉機會分給你，雙方維持了良性互動。",
+          "stats": {
+            "wealth": 10,
+            "health": 10,
+            "wisdom": 8,
+            "social": 14,
+            "morality": 10
+          },
+          "mbti": {
+            "E": 2,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": 0,
+          "addFlag": "corp_communicator"
+        },
+        {
+          "text": "接受主管的默契，順勢把後續落地執行做到完美，穩穩拿滿考績與調薪籌碼",
+          "outcome": "年底你拿到最高等考績與可觀獎金，成了主管最信任的副手，但你也學會了體制內的隱忍。",
+          "stats": {
+            "wealth": 16,
+            "health": 8,
+            "wisdom": 8,
+            "social": 12,
+            "morality": 4
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 1,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "corp_insider"
+        },
+        {
+          "text": "先不動聲色，在專案群組用請教口吻補上你的原始測試數據與細節，讓高層自然知道誰懂核心",
+          "outcome": "副總裁很快把你拉進跨部門核心小組，你的專業被看見；但直屬主管從此對你多了幾分戒心。",
+          "stats": {
+            "wealth": 12,
+            "health": 6,
+            "wisdom": 16,
+            "social": 4,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 0,
+            "I": 1,
+            "S": 0,
+            "N": 2,
+            "T": 2,
+            "F": 0,
+            "J": 2,
+            "P": 0
+          },
+          "risk": 1,
+          "addFlag": "corp_strategist"
+        }
+      ],
+      "oejtsRef": "OEJTS-TF (邏輯反制 vs 坦誠溝通) / SN (務實執行)"
+    },
+    {
+      "id": "a_corp_2",
+      "stageIndex": 3,
+      "stage": "三、青壯年與職場 (23 - 38歲)",
+      "age": 31,
+      "isMilestone": false,
+      "routeTag": "🏢 大企業穩健線專屬",
+      "requireFlag": "route_corp",
+      "excludeFlag": null,
+      "title": "海外外派與生活重心的拉扯",
+      "description": "總部點名派你去海外分部主導兩年專案，這是升上管理職的黃金門票；但同一時間，你在本地的感情與家庭正處於最需要陪伴的階段。",
+      "options": [
+        {
+          "text": "婉拒外派留在本地深耕，認為身邊人的日常陪伴比職稱更難重來",
+          "outcome": "晉升步調慢了幾年，但你守住了最安穩的歸屬感，身心狀態一直維持在極佳水準。",
+          "stats": {
+            "wealth": 8,
+            "health": 12,
+            "wisdom": 8,
+            "social": 18,
+            "morality": 10
+          },
+          "mbti": {
+            "E": 0,
+            "I": 2,
+            "S": 2,
+            "N": 0,
+            "T": 0,
+            "F": 2,
+            "J": 0,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "love_first"
+        },
+        {
+          "text": "理性攤開未來五年的職涯與財務藍圖，與重要的人商量遠距離配套後接下外派",
+          "outcome": "兩年後你帶著亮眼履歷與高薪歸國，事業站穩高點；但長期的時差確實讓關係經歷不小考驗。",
+          "stats": {
+            "wealth": 18,
+            "health": 6,
+            "wisdom": 12,
+            "social": 2,
+            "morality": 6
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 0,
+            "N": 2,
+            "T": 0,
+            "F": 0,
+            "J": 2,
+            "P": 0
+          },
+          "risk": 1,
+          "addFlag": "career_first"
+        },
+        {
+          "text": "向總部提議改採「每季出差三週＋遠端協作」的混合模式，試著創造第三種解法",
+          "outcome": "雖然飛來飛去累得半死，但你奇蹟般同時保住了專案主導權與本地生活，展現驚人彈性。",
+          "stats": {
+            "wealth": 14,
+            "health": 4,
+            "wisdom": 14,
+            "social": 10,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 1,
+            "I": 0,
+            "S": 0,
+            "N": 2,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": 0,
+          "addFlag": "hybrid_solver"
+        }
+      ],
+      "oejtsRef": "OEJTS-TF (長期損益 vs 情感陪伴) / JP (彈性混合)"
+    },
+    {
+      "id": "a_start_1",
+      "stageIndex": 3,
+      "stage": "三、青壯年與職場 (23 - 38歲)",
+      "age": 26,
+      "isMilestone": false,
+      "routeTag": "🚀 新創冒險線專屬",
+      "requireFlag": "route_startup",
+      "excludeFlag": null,
+      "title": "募資前夕的產品展示難題",
+      "description": "公司現金只夠撐兩個月，明天就要向創投簡報。創辦人希望你在展示時把還沒寫完的功能先用模擬動畫帶過，先拿到投資再趕工補齊。",
+      "options": [
+        {
+          "text": "理解團隊生死存亡，協助把未來願景做成極具說服力的互動原型，拿到錢後立刻全力補齊",
+          "outcome": "大筆資金順利入帳，公司起死回生；代價是接下來半年你每天都在還技術債的高壓中度過。",
+          "stats": {
+            "wealth": 18,
+            "health": 0,
+            "wisdom": 12,
+            "social": 10,
+            "morality": 2
+          },
+          "mbti": {
+            "E": 2,
+            "I": 0,
+            "S": 0,
+            "N": 2,
+            "T": 2,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": 1,
+          "addFlag": "hype_survivor"
+        },
+        {
+          "text": "主動在簡報前找創辦人深談，把介面清楚標示「現有功能」與「下季藍圖」，兼顧誠信與說服力",
+          "outcome": "簡報既展現了宏大想像又沒踩到誠信紅線，創投當場點頭加碼，團隊士氣大振。",
+          "stats": {
+            "wealth": 14,
+            "health": 6,
+            "wisdom": 12,
+            "social": 14,
+            "morality": 12
+          },
+          "mbti": {
+            "E": 2,
+            "I": 0,
+            "S": 0,
+            "N": 1,
+            "T": 0,
+            "F": 0,
+            "J": 2,
+            "P": 0
+          },
+          "risk": 0,
+          "addFlag": "balanced_pitch"
+        },
+        {
+          "text": "堅持只展示已經能穩定運行的核心版本，用真實用戶數據與清楚開發時程說服投資人",
+          "outcome": "創投欣賞你的誠信與務實底氣，給了較小額但條件健康的資金，團隊得以穩健活下去。",
+          "stats": {
+            "wealth": 8,
+            "health": 6,
+            "wisdom": 14,
+            "social": 8,
+            "morality": 18
+          },
+          "mbti": {
+            "E": 0,
+            "I": 1,
+            "S": 2,
+            "N": 0,
+            "T": 1,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "honest_builder"
+        }
+      ],
+      "oejtsRef": "OEJTS-SN (實證數據 vs 願景藍圖) / JP (計畫控管)"
+    },
+    {
+      "id": "a_start_2",
+      "stageIndex": 3,
+      "stage": "三、青壯年與職場 (23 - 38歲)",
+      "age": 31,
+      "isMilestone": false,
+      "routeTag": "🚀 新創冒險線專屬",
+      "requireFlag": "route_startup",
+      "excludeFlag": null,
+      "title": "業界龍頭的雙倍挖角",
+      "description": "你的新創產品打響名號，業界巨頭突然開出雙倍年薪挖角你去帶團隊，前提是下個月就報到；但新創夥伴正處於產品改版的關鍵時刻。",
+      "options": [
+        {
+          "text": "不急著二選一，嘗試促成巨頭與新創的技術策略合作，讓雙方有機會雙贏",
+          "outcome": "雖沒完全照劇本走，但你意外替新創拉到了大客戶訂單，展現了極高的商業談判手腕。",
+          "stats": {
+            "wealth": 14,
+            "health": 6,
+            "wisdom": 14,
+            "social": 14,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 0,
+            "N": 2,
+            "T": 1,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": 1,
+          "addFlag": "deal_maker"
+        },
+        {
+          "text": "評估新創成功率與個人財務需求後理性接受挖角，並提早交接好所有文件才離開",
+          "outcome": "你順利存下買房頭期款、生活大幅改善；雖然戰友難免失落，但認可你的專業交接。",
+          "stats": {
+            "wealth": 18,
+            "health": 10,
+            "wisdom": 10,
+            "social": 4,
+            "morality": 6
+          },
+          "mbti": {
+            "E": 0,
+            "I": 1,
+            "S": 2,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "smart_exit"
+        },
+        {
+          "text": "放不下並肩作戰的夥伴與親手打造的產品，婉拒高薪留下來賭下一個爆發點",
+          "outcome": "團隊凝聚力推向最高峰，夥伴將核心股權分給你；雖然還得苦撐兩年，但你內心無比踏實。",
+          "stats": {
+            "wealth": 6,
+            "health": 6,
+            "wisdom": 14,
+            "social": 18,
+            "morality": 12
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 0,
+            "N": 1,
+            "T": 0,
+            "F": 1,
+            "J": 0,
+            "P": 0
+          },
+          "risk": 1,
+          "addFlag": "loyal_founder"
+        }
+      ],
+      "oejtsRef": "OEJTS-TF (理性變現 vs 夥伴情誼) / JP (彈性雙贏)"
+    },
+    {
+      "id": "a_exp_1",
+      "stageIndex": 3,
+      "stage": "三、青壯年與職場 (23 - 38歲)",
+      "age": 27,
+      "isMilestone": false,
+      "routeTag": "🎓 專業深造線專屬",
+      "requireFlag": "route_expert",
+      "excludeFlag": null,
+      "title": "研究成果的商業化邀請",
+      "description": "你花兩年鑽研的專業技術被一間企業看上，對方想直接買斷授權並聘你當顧問；但指導教授希望你再花一年把論文發到頂尖期刊，奠定學術地位。",
+      "options": [
+        {
+          "text": "選擇先完成頂尖期刊發表，把專業基礎與長期聲望打得無可撼動",
+          "outcome": "論文順利登上國際期刊，你的名字成為該領域的權威指標，後續邀約反而翻倍成長。",
+          "stats": {
+            "wealth": 8,
+            "health": 8,
+            "wisdom": 18,
+            "social": 6,
+            "morality": 12
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 0,
+            "N": 2,
+            "T": 0,
+            "F": 0,
+            "J": 2,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "academic_star"
+        },
+        {
+          "text": "接受企業邀請把技術落地到真實世界，讓研究成果立刻產生實際產值與收入",
+          "outcome": "你提早賺進第一桶金，實戰經驗突飛猛進，成了少數兼具理論與商業眼光的搶手專家。",
+          "stats": {
+            "wealth": 18,
+            "health": 6,
+            "wisdom": 12,
+            "social": 10,
+            "morality": 6
+          },
+          "mbti": {
+            "E": 2,
+            "I": 0,
+            "S": 2,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 2
+          },
+          "risk": 0,
+          "addFlag": "applied_expert"
+        },
+        {
+          "text": "協調教授與企業簽訂產學合作，邊做實務驗證邊寫論文，把兩邊資源串起來",
+          "outcome": "過程協調非常燒腦，但你成功幫實驗室爭取到經費，自己也同時收穫學歷與人脈。",
+          "stats": {
+            "wealth": 12,
+            "health": 4,
+            "wisdom": 14,
+            "social": 16,
+            "morality": 10
+          },
+          "mbti": {
+            "E": 2,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 2
+          },
+          "risk": 1,
+          "addFlag": "bridge_builder"
+        }
+      ],
+      "oejtsRef": "OEJTS-IE (專注研究 vs 跨界串聯) / SN (實務落地)"
+    },
+    {
+      "id": "a_exp_2",
+      "stageIndex": 3,
+      "stage": "三、青壯年與職場 (23 - 38歲)",
+      "age": 32,
+      "isMilestone": false,
+      "routeTag": "🎓 專業深造線專屬",
+      "requireFlag": "route_expert",
+      "excludeFlag": null,
+      "title": "獨立執業還是加入大型事務所？",
+      "description": "拿到關鍵資歷幾年後，你有足夠實力自己出來接案成立工作室；同一時間，全國前三大的專業事務所邀請你擔任合夥人候補。",
+      "options": [
+        {
+          "text": "先與兩位理念契合的同業合夥接專案，互相分擔風險與客源，保留未來擴張彈性",
+          "outcome": "三人互補讓業務成長飛快，雖然偶爾得花心力磨合意見，但團隊戰力遠勝單打獨鬥。",
+          "stats": {
+            "wealth": 14,
+            "health": 8,
+            "wisdom": 10,
+            "social": 16,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 2,
+            "I": 0,
+            "S": 0,
+            "N": 1,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": 0,
+          "addFlag": "co_founder_exp"
+        },
+        {
+          "text": "成立自己的獨立工作室，親自挑選認同的客戶，掌控時間與作品品質",
+          "outcome": "初期案源不穩讓你焦慮過幾個月，但口碑打開後，你享有了難得的自由與純粹成就感。",
+          "stats": {
+            "wealth": 12,
+            "health": 10,
+            "wisdom": 16,
+            "social": 6,
+            "morality": 12
+          },
+          "mbti": {
+            "E": 0,
+            "I": 2,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 2,
+            "J": 0,
+            "P": 2
+          },
+          "risk": 1,
+          "addFlag": "solo_master"
+        },
+        {
+          "text": "加入大型事務所，借助品牌與龐大案件量穩定累積資產與管理經驗",
+          "outcome": "你的年薪穩定跳升，見識到全國最高規格的專案運作，生活步調規律而有保障。",
+          "stats": {
+            "wealth": 16,
+            "health": 8,
+            "wisdom": 10,
+            "social": 12,
+            "morality": 6
+          },
+          "mbti": {
+            "E": 2,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 2,
+            "F": 0,
+            "J": 1,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "firm_partner"
+        }
+      ],
+      "oejtsRef": "OEJTS-IE (獨立執業 vs 團隊合夥) / JP (制度保障)"
+    },
+    {
+      "id": "a_gen_1",
+      "stageIndex": 3,
+      "stage": "三、青壯年與職場 (23 - 38歲)",
+      "age": 34,
+      "isMilestone": false,
+      "routeTag": null,
+      "requireFlag": null,
+      "excludeFlag": null,
+      "title": "專案突然爆發重大危機",
+      "description": "你負責的重點專案在正式上線前 24 小時發現底層資料異常。團隊群組瞬間炸鍋，大家都在問下一步怎麼辦，你會怎麼啟動危機處理？",
+      "options": [
+        {
+          "text": "先請大家別慌、給自己 20 分鐘安靜把紀錄檔從頭順一遍，理出具體排查清單後再發給大家分工",
+          "outcome": "你冷靜精準地找到隱藏最深的根因，避免了無頭蒼蠅式的瞎忙，系統穩穩救了回來。",
+          "stats": {
+            "wealth": 10,
+            "health": 6,
+            "wisdom": 18,
+            "social": 6,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 0,
+            "I": 2,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 1,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "crisis_thinker"
+        },
+        {
+          "text": "先快速上線一個臨時替代方案止血，再邊觀察現場回饋邊動態修補真正的底層漏洞",
+          "outcome": "客戶幾乎沒察覺異狀，你靠靈活的應急思維化險為夷，只是事後花了不少力氣整理技術文件。",
+          "stats": {
+            "wealth": 12,
+            "health": 6,
+            "wisdom": 12,
+            "social": 10,
+            "morality": 6
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 2
+          },
+          "risk": 1,
+          "addFlag": "crisis_hacker"
+        },
+        {
+          "text": "立刻開 15 分鐘語音快閃會議，讓大家輪流講出觀察到的現象，在即時對話中快速鎖定解法",
+          "outcome": "眾人集思廣益在半小時內抓出問題核心，團隊士氣穩住並準時上線，大家都佩服你的控場力。",
+          "stats": {
+            "wealth": 10,
+            "health": 4,
+            "wisdom": 10,
+            "social": 16,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 2,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 1,
+            "F": 0,
+            "J": 1,
+            "P": 0
+          },
+          "risk": 0,
+          "addFlag": "crisis_talker"
+        }
+      ],
+      "oejtsRef": "OEJTS-IE (即時討論 vs 靜心排查) / JP (先止血後修補)"
+    },
+    {
+      "id": "m_corp_1",
+      "stageIndex": 4,
+      "stage": "四、中年轉折點 (39 - 65歲)",
+      "age": 44,
+      "isMilestone": false,
+      "routeTag": "🏢 大企業穩健線專屬",
+      "requireFlag": "route_corp",
+      "excludeFlag": null,
+      "title": "AI 轉型下的部門人力縮編",
+      "description": "公司導入自動化系統，高層要求你縮減一個名額。候選人是一位跟不上新技術、但家裡有重病親屬的資深老同事，以及一位效率極高但剛入職的新人。",
+      "options": [
+        {
+          "text": "提出全新的跨部門培訓提案，把老同事的業務經驗轉化成 AI 訓練資料，說服高層兩人都留下",
+          "outcome": "這個創意解法讓高層眼睛一亮，雖然執行起來極為繁瑣，卻成了全公司數位轉型的典範案例。",
+          "stats": {
+            "wealth": 12,
+            "health": 4,
+            "wisdom": 18,
+            "social": 14,
+            "morality": 12
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 0,
+            "N": 2,
+            "T": 0,
+            "F": 1,
+            "J": 0,
+            "P": 0
+          },
+          "risk": 1,
+          "addFlag": "creative_manager"
+        },
+        {
+          "text": "以部門長期競爭力為準則忍痛資遣老同事，但私下動用人脈幫他爭取最優撫卹與轉介新工作",
+          "outcome": "部門成功轉型並獲高層重用，老同事雖有遺憾，後來在你的轉介下也安穩度過了難關。",
+          "stats": {
+            "wealth": 16,
+            "health": 6,
+            "wisdom": 12,
+            "social": 6,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 1,
+            "N": 0,
+            "T": 2,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": 0,
+          "addFlag": "fair_manager"
+        },
+        {
+          "text": "不忍老同事家庭陷入絕境，主動向高層爭取將他轉調內部支援職，並自己扛下額外績效指標",
+          "outcome": "團隊向心力飆到最高點，大家都打從心底敬重你；代價是你得承擔更高的業績壓力。",
+          "stats": {
+            "wealth": 6,
+            "health": 4,
+            "wisdom": 8,
+            "social": 18,
+            "morality": 16
+          },
+          "mbti": {
+            "E": 0,
+            "I": 2,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 2,
+            "J": 0,
+            "P": 2
+          },
+          "risk": 0,
+          "addFlag": "warm_manager"
+        }
+      ],
+      "oejtsRef": "OEJTS-TF (績效準則 vs 顧及家庭) / SN (創意轉型)"
+    },
+    {
+      "id": "m_start_1",
+      "stageIndex": 4,
+      "stage": "四、中年轉折點 (39 - 65歲)",
+      "age": 44,
+      "isMilestone": false,
+      "routeTag": "🚀 新創冒險線專屬",
+      "requireFlag": "route_startup",
+      "excludeFlag": null,
+      "title": "九位數併購要約的抉擇",
+      "description": "打拚多年後，大集團開出優渥條件想併購你的事業。簽字就能讓團隊全部提早財富自由，但對方會把產品改造成純商業導流工具。",
+      "options": [
+        {
+          "text": "跟買方展開多輪談判，爭取保留核心團隊獨立運作權與部分股權，採取階段性合作",
+          "outcome": "你談出了一份業界少見的彈性合約，既引入了大集團資源，又保留了未來的自主空間。",
+          "stats": {
+            "wealth": 16,
+            "health": 8,
+            "wisdom": 14,
+            "social": 14,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 2,
+            "I": 0,
+            "S": 0,
+            "N": 1,
+            "T": 2,
+            "F": 0,
+            "J": 0,
+            "P": 2
+          },
+          "risk": 0,
+          "addFlag": "negotiated_exit"
+        },
+        {
+          "text": "審慎評估市場週期後簽字出售，讓自己與一路跟隨的夥伴穩穩落袋為安",
+          "outcome": "你實現了財務自由並照顧好了每位戰友的未來，只是偶爾想起產品原本的樣貌仍有些感慨。",
+          "stats": {
+            "wealth": 20,
+            "health": 12,
+            "wisdom": 10,
+            "social": 12,
+            "morality": 6
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 2,
+            "N": 0,
+            "T": 2,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "cashed_out"
+        },
+        {
+          "text": "婉拒併購堅持獨立營運，想親眼看看這份理想究竟能改變多少人的生活",
+          "outcome": "你守住了產品靈魂，在業界贏得極高聲望；代價是未來十年仍得在第一線承受高壓競爭。",
+          "stats": {
+            "wealth": 8,
+            "health": 4,
+            "wisdom": 18,
+            "social": 10,
+            "morality": 16
+          },
+          "mbti": {
+            "E": 0,
+            "I": 1,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 1,
+            "J": 0,
+            "P": 1
+          },
+          "risk": 1,
+          "addFlag": "visionary_keeper"
+        }
+      ],
+      "oejtsRef": "OEJTS-SN (落袋為安 vs 理想願景) / JP (階段彈性)"
+    },
+    {
+      "id": "m_exp_1",
+      "stageIndex": 4,
+      "stage": "四、中年轉折點 (39 - 65歲)",
+      "age": 44,
+      "isMilestone": false,
+      "routeTag": "🎓 專業深造線專屬",
+      "requireFlag": "route_expert",
+      "excludeFlag": null,
+      "title": "專業權威的公開表態",
+      "description": "業界出現一項極具爭議的新法規草案，媒體與公會都邀請具代表性的你發表公開意見。說真話會得罪大客戶，打圓場則能保住合作關係。",
+      "options": [
+        {
+          "text": "主動邀集產業代表與反對派開圓桌座談，試著在多方利益間找出大家都能接受的折衷版",
+          "outcome": "你在業界的影響力大增，成了各方都願意買帳的關鍵協調者，人脈與合作案隨之湧入。",
+          "stats": {
+            "wealth": 14,
+            "health": 6,
+            "wisdom": 10,
+            "social": 18,
+            "morality": 10
+          },
+          "mbti": {
+            "E": 2,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": 0,
+          "addFlag": "industry_mediator"
+        },
+        {
+          "text": "趁這個趨勢轉折點，搶先幫客戶設計一套符合未來新規的新型合規服務方案",
+          "outcome": "你把爭議變成了商機，不只保住老客戶還開拓了全新市場，荷包與口碑雙收。",
+          "stats": {
+            "wealth": 18,
+            "health": 8,
+            "wisdom": 14,
+            "social": 10,
+            "morality": 6
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 0,
+            "N": 1,
+            "T": 2,
+            "F": 0,
+            "J": 0,
+            "P": 2
+          },
+          "risk": 1,
+          "addFlag": "trend_capitalizer"
+        },
+        {
+          "text": "只根據客觀數據與實證研究撰寫專業分析報告，對事不對人地指出法規盲點",
+          "outcome": "你的報告被主管機關採納修正，確立了無可撼動的專業權威，雖然流失了兩家保守客戶。",
+          "stats": {
+            "wealth": 8,
+            "health": 8,
+            "wisdom": 18,
+            "social": 6,
+            "morality": 18
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 1,
+            "F": 0,
+            "J": 1,
+            "P": 0
+          },
+          "risk": 0,
+          "addFlag": "truth_speaker"
+        }
+      ],
+      "oejtsRef": "OEJTS-TF (客觀實證 vs 多方協調) / SN (趨勢商機)"
+    },
+    {
+      "id": "m_gen_1",
+      "stageIndex": 4,
+      "stage": "四、中年轉折點 (39 - 65歲)",
+      "age": 50,
+      "isMilestone": false,
+      "routeTag": null,
+      "requireFlag": null,
+      "excludeFlag": null,
+      "title": "健檢紅字與資產配置的十字路口",
+      "description": "五十歲健檢出現幾項代謝紅字，醫生建議放慢步調；同一時間，一個極具潛力的新興產業風口出現，朋友邀你共同出資搶進。",
+      "options": [
+        {
+          "text": "把身體當成最重要資產，謝絕高波動投資，改採穩健定存配息並開始規律運動",
+          "outcome": "三年後你的健檢全部恢復綠字，雖然少了暴富機會，卻擁有了同齡人最羨慕的體能與安心感。",
+          "stats": {
+            "wealth": 10,
+            "health": 20,
+            "wisdom": 10,
+            "social": 8,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 2,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 2,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "health_guardian"
+        },
+        {
+          "text": "看好長期趨勢，撥出閒置資金的兩成參與投資並設好停損點，同時嚴格要求自己準時睡覺",
+          "outcome": "你用精準的倉位控管既抓住了產業成長紅利，也沒讓身體崩潰，展現了成熟的平衡智慧。",
+          "stats": {
+            "wealth": 16,
+            "health": 12,
+            "wisdom": 14,
+            "social": 8,
+            "morality": 6
+          },
+          "mbti": {
+            "E": 0,
+            "I": 1,
+            "S": 0,
+            "N": 2,
+            "T": 1,
+            "F": 0,
+            "J": 2,
+            "P": 0
+          },
+          "risk": 0,
+          "addFlag": "smart_allocator"
+        },
+        {
+          "text": "覺得難得遇到時代風口不想老了後悔，投入大筆資金並親自參與討論，全力拚一把",
+          "outcome": "你成功抓準浪潮讓資產大幅躍升，但也因為長期緊繃，事後不得不休養了好幾個月。",
+          "stats": {
+            "wealth": 20,
+            "health": 0,
+            "wisdom": 12,
+            "social": 10,
+            "morality": 6
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 0,
+            "N": 2,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 2
+          },
+          "risk": 1,
+          "addFlag": "midlife_gamble"
+        }
+      ],
+      "oejtsRef": "OEJTS-SN (穩健保守 vs 趨勢風口) / JP (紀律控管)"
+    },
+    {
+      "id": "m_gen_2",
+      "stageIndex": 4,
+      "stage": "四、中年轉折點 (39 - 65歲)",
+      "age": 56,
+      "isMilestone": false,
+      "routeTag": null,
+      "requireFlag": null,
+      "excludeFlag": null,
+      "title": "面對想轉行的年輕後輩",
+      "description": "你一路提拔的晚輩（孩子或親近後輩）突然告訴你，想辭掉安穩高薪工作，轉去投入收入不穩定的獨立創作與公益領域。",
+      "options": [
+        {
+          "text": "真心肯定他追尋熱愛的勇氣，表達無條件的心理支持，讓他知道累了隨時有避風港",
+          "outcome": "他眼眶泛紅地感謝你的理解，你們成了無話不談的忘年之交，情感羈絆極為深厚。",
+          "stats": {
+            "wealth": 6,
+            "health": 10,
+            "wisdom": 8,
+            "social": 18,
+            "morality": 14
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 2,
+            "J": 0,
+            "P": 1
+          },
+          "risk": 0,
+          "addFlag": "warm_mentor"
+        },
+        {
+          "text": "幫他把未來兩年的現金流、最壞情況與退路算清楚，要他先有具體生存計畫再出發",
+          "outcome": "他一開始覺得你太嚴格，但後來確實靠著你教的風險控管撐過了最難熬的草創期。",
+          "stats": {
+            "wealth": 12,
+            "health": 8,
+            "wisdom": 14,
+            "social": 6,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 0,
+            "I": 1,
+            "S": 1,
+            "N": 0,
+            "T": 2,
+            "F": 0,
+            "J": 2,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "strict_mentor"
+        },
+        {
+          "text": "幫他引薦跨領域的朋友聊聊，建議他先用副業測試市場水溫，邊做邊調整方向",
+          "outcome": "這個靈活建議讓他少走了許多彎路，半年後成功找到商業模式，佩服你既開明又聰明。",
+          "stats": {
+            "wealth": 10,
+            "health": 8,
+            "wisdom": 14,
+            "social": 14,
+            "morality": 10
+          },
+          "mbti": {
+            "E": 2,
+            "I": 0,
+            "S": 0,
+            "N": 1,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": 0,
+          "addFlag": "agile_mentor"
+        }
+      ],
+      "oejtsRef": "OEJTS-TF (風險試算 vs 情感支持) / JP (邊做邊調)"
+    },
+    {
+      "id": "o1",
+      "stageIndex": 5,
+      "stage": "五、晚年與百歲傳承 (66 - 100歲)",
+      "age": 74,
+      "isMilestone": false,
+      "routeTag": null,
+      "requireFlag": null,
+      "excludeFlag": null,
+      "title": "七十四歲的全新生活節奏",
+      "description": "正式退休幾年後，時間完全屬於自己。這時城市裡興起全新的 AI 銀髮共學社群，同時你也有一整櫃一直沒空細讀的經典好書與老友約會。",
+      "options": [
+        {
+          "text": "為自己排定舒服的日常節奏：早晨散步、午後看書寫筆記、週末固定跟幾位知心老友泡茶",
+          "outcome": "你在靜謐與秩序中找回了極致的平靜，身心狀態維持得比同齡人年輕十歲。",
+          "stats": {
+            "wealth": 8,
+            "health": 18,
+            "wisdom": 12,
+            "social": 8,
+            "morality": 10
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 2,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "o_serene"
+        },
+        {
+          "text": "不給退休設固定課表，看天氣與心情決定今天要去哪裡小旅行或學什麼新才藝",
+          "outcome": "你的晚年像一場沒有終點的自由行，隨遇而安的心境讓你每天都過得輕盈自在。",
+          "stats": {
+            "wealth": 6,
+            "health": 14,
+            "wisdom": 12,
+            "social": 10,
+            "morality": 10
+          },
+          "mbti": {
+            "E": 0,
+            "I": 1,
+            "S": 0,
+            "N": 2,
+            "T": 0,
+            "F": 2,
+            "J": 0,
+            "P": 2
+          },
+          "risk": 0,
+          "addFlag": "o_wanderer"
+        },
+        {
+          "text": "報名共學社群，每週跟不同年齡層的人交流新科技與生活點子，保持與世界同步",
+          "outcome": "你成了社群裡最受歡迎的跨世代導師，大腦越用越靈活，生活充滿新鮮感。",
+          "stats": {
+            "wealth": 6,
+            "health": 12,
+            "wisdom": 14,
+            "social": 18,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 2,
+            "I": 0,
+            "S": 0,
+            "N": 2,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": 1,
+          "addFlag": "o_explorer"
+        }
+      ],
+      "oejtsRef": "OEJTS-IE (社群共學 vs 獨處秩序) / JP (隨遇而安)"
+    },
+    {
+      "id": "o2",
+      "stageIndex": 5,
+      "stage": "五、晚年與百歲傳承 (66 - 100歲)",
+      "age": 83,
+      "isMilestone": false,
+      "routeTag": null,
+      "requireFlag": null,
+      "excludeFlag": null,
+      "title": "舊照片裡的未竟之緣",
+      "description": "整理書房時，你翻出一張四十年前的合照，想起當年因理念不同而疏遠的一位舊識。聽說對方身體還很硬朗，就住在鄰近城市。",
+      "options": [
+        {
+          "text": "主動託人聯繫約喝一杯茶，覺得歲月既然走到了這裡，見一面把話說開才不留遺憾",
+          "outcome": "兩人相視一笑冰釋前嫌，聊了一整個下午的青春往事，你心中最後一塊石頭也落了地。",
+          "stats": {
+            "wealth": 4,
+            "health": 12,
+            "wisdom": 8,
+            "social": 18,
+            "morality": 14
+          },
+          "mbti": {
+            "E": 2,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": 0,
+          "addFlag": "o_reconciled"
+        },
+        {
+          "text": "在心中默默祝福並把照片收好，認為每段關係都有它的階段任務，不必刻意打擾彼此現在的平靜",
+          "outcome": "你以無比通透的心態接納了人生的所有聚散，內心平靜澄澈，不再被過去牽絆。",
+          "stats": {
+            "wealth": 6,
+            "health": 12,
+            "wisdom": 18,
+            "social": 4,
+            "morality": 12
+          },
+          "mbti": {
+            "E": 0,
+            "I": 1,
+            "S": 0,
+            "N": 1,
+            "T": 2,
+            "F": 0,
+            "J": 1,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "o_closure"
+        },
+        {
+          "text": "寫一張簡短溫暖的明信片寄給對方，附上這張老照片，要不要再見面就交給緣分決定",
+          "outcome": "兩週後你收到一封真誠的回信，這種恰到好處的分寸感讓兩人都感到無比舒心。",
+          "stats": {
+            "wealth": 6,
+            "health": 12,
+            "wisdom": 12,
+            "social": 12,
+            "morality": 14
+          },
+          "mbti": {
+            "E": 0,
+            "I": 1,
+            "S": 2,
+            "N": 0,
+            "T": 0,
+            "F": 2,
+            "J": 0,
+            "P": 2
+          },
+          "risk": 0,
+          "addFlag": "o_postcard"
+        }
+      ],
+      "oejtsRef": "OEJTS-IE (主動約見 vs 內心和解) / TF (情感 vs 理性)"
+    },
+    {
+      "id": "o_milestone",
+      "stageIndex": 5,
+      "stage": "五、晚年與百歲傳承 (66 - 100歲)",
+      "age": 100,
+      "isMilestone": true,
+      "routeTag": "百歲人生終章",
+      "requireFlag": null,
+      "excludeFlag": null,
+      "title": "100 歲的回望：留給下一個世紀的禮物",
+      "description": "迎來百歲誕辰，你靜靜看著窗外流轉了一個世紀的城市。你決定用最後一份心願，為這段百年旅程留下最代表自己的印記。",
+      "options": [
+        {
+          "text": "整理出一份清楚的資產與公益信託清單，確保資源能長久、有制度地幫助真正需要的人",
+          "outcome": "你的務實與遠見讓善意不會隨時間消散，這份獎學金與信託在未來幾十年持續改變著無數命運。",
+          "stats": {
+            "wealth": 14,
+            "health": 10,
+            "wisdom": 14,
+            "social": 8,
+            "morality": 18
+          },
+          "mbti": {
+            "E": 0,
+            "I": 1,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 2,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "legacy_architect"
+        },
+        {
+          "text": "在靜謐的書房裡完成最後一頁回憶手記，將一生的思考與體悟留給未來的陌生讀者",
+          "outcome": "你在微風與茶香中安詳闔上筆記本，這本樸實卻深刻的手記跨越時代，撫慰了無數靈魂。",
+          "stats": {
+            "wealth": 6,
+            "health": 12,
+            "wisdom": 18,
+            "social": 4,
+            "morality": 14
+          },
+          "mbti": {
+            "E": 0,
+            "I": 2,
+            "S": 0,
+            "N": 2,
+            "T": 0,
+            "F": 1,
+            "J": 0,
+            "P": 2
+          },
+          "risk": -1,
+          "addFlag": "quiet_philosopher"
+        },
+        {
+          "text": "舉辦一場溫暖的百歲故事茶會，讓家人、後輩與朋友齊聚一堂，把祝福親口傳下去",
+          "outcome": "在滿室笑聲與擁抱中，你的故事成了許多人面對人生風雨時最溫暖的力量。",
+          "stats": {
+            "wealth": 4,
+            "health": 10,
+            "wisdom": 10,
+            "social": 18,
+            "morality": 16
+          },
+          "mbti": {
+            "E": 1,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": 0,
+          "addFlag": "community_beacon"
+        }
+      ],
+      "oejtsRef": "OEJTS-IE (群體茶會 vs 靜謐手記) / JP (制度信託)"
+    },
+    {
+      "id": "c5",
+      "stageIndex": 1,
+      "stage": "一、童年與啟蒙 (0 - 12歲)",
+      "age": 7,
+      "isMilestone": false,
+      "routeTag": null,
+      "requireFlag": null,
+      "excludeFlag": null,
+      "oejtsRef": "OEJTS-JP (按表操課 vs 彈性輪替) / TF (體貼夥伴)",
+      "title": "班級黃金鼠的連假照顧",
+      "description": "連假四天學校沒開門，班上養的黃金鼠需要有人帶回家照顧。老師詢問誰願意負責，但大家都有各自的家庭出遊計畫。",
+      "options": [
+        {
+          "text": "主動舉手接下任務，並請老師寫下詳細的餵食克數與換木屑時間表照表執行",
+          "outcome": "黃金鼠被你照顧得白白胖胖，老師稱讚你極有責任感，但連假出門玩都得一直掛念著牠。",
+          "stats": {
+            "wealth": 4,
+            "health": 6,
+            "wisdom": 10,
+            "social": 8,
+            "morality": 16
+          },
+          "mbti": {
+            "E": 0,
+            "I": 1,
+            "S": 0,
+            "N": 0,
+            "T": 1,
+            "F": 1,
+            "J": 0,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "c_caretaker"
+        },
+        {
+          "text": "提議跟住同一社區的兩位同學拆成「一人顧兩天」，互相幫忙接力照顧",
+          "outcome": "大家都不必犧牲原本的旅遊行程，還順便多了去彼此家串門子的機會，氣氛非常融洽。",
+          "stats": {
+            "wealth": 4,
+            "health": 8,
+            "wisdom": 8,
+            "social": 16,
+            "morality": 10
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 2
+          },
+          "risk": 0,
+          "addFlag": "c_coordinator"
+        },
+        {
+          "text": "異想天開提議幫籠子加裝簡易自動給水與定時餵食器，先測試半天看看能不能放教室",
+          "outcome": "雖然老師最後基於安全沒採用，但對你的動手發明精神大為驚豔，還推薦你參加科展。",
+          "stats": {
+            "wealth": 6,
+            "health": 8,
+            "wisdom": 16,
+            "social": 4,
+            "morality": 6
+          },
+          "mbti": {
+            "E": 0,
+            "I": 1,
+            "S": 0,
+            "N": 1,
+            "T": 2,
+            "F": 0,
+            "J": 0,
+            "P": 2
+          },
+          "risk": 1,
+          "addFlag": "c_inventor"
+        }
+      ]
+    },
+    {
+      "id": "c6",
+      "stageIndex": 1,
+      "stage": "一、童年與啟蒙 (0 - 12歲)",
+      "age": 8,
+      "isMilestone": false,
+      "routeTag": null,
+      "requireFlag": null,
+      "excludeFlag": null,
+      "oejtsRef": "OEJTS-SN (照圖施工 vs 自由創作) / IE (合作 vs 專注)",
+      "title": "積木大賽的限時挑戰",
+      "description": "社區舉辦兒童積木比賽，主題是「未來的家」，限時一小時。面前倒出一大箱五顏六色的零件，你會怎麼動手？",
+      "options": [
+        {
+          "text": "不畫草圖，抓起形狀特別的零件邊拼邊改，突然想到飛天花園就順手加上去",
+          "outcome": "最後蓋出一座天馬行空的奇幻城堡，雖然差點在倒數三秒倒塌，但創意奪得滿堂彩。",
+          "stats": {
+            "wealth": 4,
+            "health": 8,
+            "wisdom": 16,
+            "social": 6,
+            "morality": 6
+          },
+          "mbti": {
+            "E": 0,
+            "I": 1,
+            "S": 0,
+            "N": 1,
+            "T": 0,
+            "F": 1,
+            "J": 0,
+            "P": 2
+          },
+          "risk": 1,
+          "addFlag": "c_dreamer"
+        },
+        {
+          "text": "邊拼邊跟隔壁桌的小朋友聊天交換多出來的零件，把兩人的作品連成一座小鎮",
+          "outcome": "雖然偏離了個人賽規則沒拿到名次，但你多交到兩個好朋友，還獲得了最佳人氣獎。",
+          "stats": {
+            "wealth": 4,
+            "health": 8,
+            "wisdom": 6,
+            "social": 18,
+            "morality": 10
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 0,
+            "N": 1,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 1
+          },
+          "risk": 0,
+          "addFlag": "c_connector"
+        },
+        {
+          "text": "先花五分鐘把零件依顏色和大小分類，畫好平面草圖再一層層穩固往上蓋",
+          "outcome": "你的房子結構超穩、比例精準，連評審都稱讚你像個小小建築師。",
+          "stats": {
+            "wealth": 6,
+            "health": 8,
+            "wisdom": 14,
+            "social": 4,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 1,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "c_architect"
+        }
+      ]
+    },
+    {
+      "id": "c7",
+      "stageIndex": 1,
+      "stage": "一、童年與啟蒙 (0 - 12歲)",
+      "age": 9,
+      "isMilestone": false,
+      "routeTag": null,
+      "requireFlag": null,
+      "excludeFlag": null,
+      "oejtsRef": "OEJTS-TF (規則優先 vs 體諒共享) / IE (互動 vs 獨享)",
+      "title": "圖書館最後一本熱門漫畫",
+      "description": "下課鐘響，你衝進圖書館剛好看見全校最紅的科學漫畫最新一集還在架上。你伸手拿到的瞬間，旁邊另一位平常很安靜的同學也剛好伸手過來。",
+      "options": [
+        {
+          "text": "提議這節下課兩個人頭靠頭在閱覽區一起看，放學後再決定誰先借回家",
+          "outcome": "你們因為共同喜歡的角色聊開了，你意外發現那位安靜的同學其實非常幽默。",
+          "stats": {
+            "wealth": 2,
+            "health": 8,
+            "wisdom": 10,
+            "social": 16,
+            "morality": 10
+          },
+          "mbti": {
+            "E": 2,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 2,
+            "J": 0,
+            "P": 1
+          },
+          "risk": 0,
+          "addFlag": "c_sharer"
+        },
+        {
+          "text": "照先來後到規則先借走，但答應對方自己兩天內一定看完並第一時間轉交給他",
+          "outcome": "你確實兩天就看完還書並通知對方，既捍衛了先到先得的公平，也展現了信用。",
+          "stats": {
+            "wealth": 4,
+            "health": 8,
+            "wisdom": 12,
+            "social": 6,
+            "morality": 12
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 1,
+            "F": 0,
+            "J": 2,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "c_fair"
+        },
+        {
+          "text": "順手讓給對方先借，自己轉去旁邊書架翻翻看有沒有其他冷門但有趣的新書",
+          "outcome": "對方驚喜地道謝，而你意外在角落挖到一本絕版偵探小說，開啟了全新的閱讀興趣。",
+          "stats": {
+            "wealth": 2,
+            "health": 8,
+            "wisdom": 14,
+            "social": 8,
+            "morality": 14
+          },
+          "mbti": {
+            "E": 0,
+            "I": 2,
+            "S": 0,
+            "N": 1,
+            "T": 0,
+            "F": 2,
+            "J": 0,
+            "P": 1
+          },
+          "risk": 0,
+          "addFlag": "c_serendipity"
+        }
+      ]
+    },
+    {
+      "id": "c8",
+      "stageIndex": 1,
+      "stage": "一、童年與啟蒙 (0 - 12歲)",
+      "age": 10,
+      "isMilestone": false,
+      "routeTag": null,
+      "requireFlag": null,
+      "excludeFlag": null,
+      "oejtsRef": "OEJTS-SN (看路標地圖 vs 憑方向直覺) / JP (冷靜定位)",
+      "title": "校外教學的小插曲",
+      "description": "自然博物館校外教學自由活動時，你們這組太投入看恐龍化石，回過神來發現離集合時間只剩十分鐘，而且不小心走進了沒去過的新展區。",
+      "options": [
+        {
+          "text": "先安撫快嚇哭的同學別慌，邊順著人潮最多的主走廊移動邊猜測出口方向",
+          "outcome": "雖然遲到了三分鐘被老師小唸了一下，但大家情緒很穩定，沒人走散或跌倒。",
+          "stats": {
+            "wealth": 2,
+            "health": 8,
+            "wisdom": 6,
+            "social": 14,
+            "morality": 12
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 2,
+            "J": 0,
+            "P": 1
+          },
+          "risk": 1,
+          "addFlag": "c_calmer"
+        },
+        {
+          "text": "直接上前禮貌詢問旁邊的導覽員大姊姊，請她指引最快的捷徑",
+          "outcome": "導覽員不只帶你們走員工通道抄近路，還順手送了每人一張恐龍貼紙。",
+          "stats": {
+            "wealth": 4,
+            "health": 8,
+            "wisdom": 8,
+            "social": 16,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 2,
+            "I": 0,
+            "S": 1,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 1
+          },
+          "risk": 0,
+          "addFlag": "c_resourceful"
+        },
+        {
+          "text": "立刻找牆上的樓層平面圖確認現在位置與電梯編號，帶大家走最短路線折返",
+          "outcome": "你們準時在最後一分鐘抵達大廳，組員佩服你在緊張時刻依然頭腦清楚。",
+          "stats": {
+            "wealth": 4,
+            "health": 8,
+            "wisdom": 14,
+            "social": 6,
+            "morality": 10
+          },
+          "mbti": {
+            "E": 0,
+            "I": 1,
+            "S": 0,
+            "N": 0,
+            "T": 2,
+            "F": 0,
+            "J": 2,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "c_navigator"
+        }
+      ]
+    },
+    {
+      "id": "c9",
+      "stageIndex": 1,
+      "stage": "一、童年與啟蒙 (0 - 12歲)",
+      "age": 11,
+      "isMilestone": false,
+      "routeTag": null,
+      "requireFlag": null,
+      "excludeFlag": null,
+      "oejtsRef": "OEJTS-IE (公開競選 vs 幕後輔選) / TF (理念 vs 人緣)",
+      "title": "班長選舉的提名",
+      "description": "五年級重新分班，開學第一週要選班長。幾個剛認識的同學起鬨提名你上台發表政見，你會怎麼回應？",
+      "options": [
+        {
+          "text": "婉拒班長職位，改自薦擔任「事務股長」或「學藝股長」，專心把單一領域做到最好",
+          "outcome": "你避開了繁雜的人際調解，把佈告欄與班級庶務打理得無可挑剔，低調卻備受肯定。",
+          "stats": {
+            "wealth": 6,
+            "health": 10,
+            "wisdom": 14,
+            "social": 6,
+            "morality": 10
+          },
+          "mbti": {
+            "E": 0,
+            "I": 2,
+            "S": 1,
+            "N": 0,
+            "T": 1,
+            "F": 0,
+            "J": 1,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "c_specialist"
+        },
+        {
+          "text": "大方上台，提出幾項具體可行的班級福利（像是改善午休秩序與爭取戶外課）來爭取選票",
+          "outcome": "你順利當選班長，這學期雖然多了很多雜事要處理，但領導與表達能力大幅成長。",
+          "stats": {
+            "wealth": 6,
+            "health": 6,
+            "wisdom": 10,
+            "social": 16,
+            "morality": 10
+          },
+          "mbti": {
+            "E": 2,
+            "I": 0,
+            "S": 1,
+            "N": 0,
+            "T": 1,
+            "F": 1,
+            "J": 0,
+            "P": 0
+          },
+          "risk": 1,
+          "addFlag": "c_leader"
+        },
+        {
+          "text": "笑著推薦另一位你覺得更熱心合適的同學，並承諾當他的副手幫忙想點子",
+          "outcome": "那位同學高票當選且非常感激你的信任，你們成了全班默契最好的黃金拍檔。",
+          "stats": {
+            "wealth": 4,
+            "health": 8,
+            "wisdom": 10,
+            "social": 14,
+            "morality": 12
+          },
+          "mbti": {
+            "E": 1,
+            "I": 0,
+            "S": 0,
+            "N": 1,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": 0,
+          "addFlag": "c_supporter"
+        }
+      ]
+    },
+    {
+      "id": "c10",
+      "stageIndex": 1,
+      "stage": "一、童年與啟蒙 (0 - 12歲)",
+      "age": 12,
+      "isMilestone": false,
+      "routeTag": null,
+      "requireFlag": null,
+      "excludeFlag": null,
+      "oejtsRef": "OEJTS-SN (寫實紀錄 vs 創意概念) / JP (控管進度)",
+      "title": "畢業紀念冊的編輯任務",
+      "description": "小學畢業前，你被選進畢業紀念冊編輯小組，但交稿期限只剩十天，班上同學交來的照片和文字品質參差不齊。",
+      "options": [
+        {
+          "text": "把整本紀念冊設計成「時光膠囊雜誌」概念，幫還沒交稿的同學設計趣味快問快答",
+          "outcome": "大家的參與感瞬間拉滿，這本超有創意的紀念冊成了二十年後同學會的必備話題。",
+          "stats": {
+            "wealth": 4,
+            "health": 6,
+            "wisdom": 16,
+            "social": 14,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 1,
+            "I": 0,
+            "S": 0,
+            "N": 2,
+            "T": 0,
+            "F": 1,
+            "J": 0,
+            "P": 0
+          },
+          "risk": 1,
+          "addFlag": "c_creative_ed"
+        },
+        {
+          "text": "主動花時間找比較害羞、沒交照片的同學聊天補拍，確保沒有任何一個人被遺漏",
+          "outcome": "雖然最後熬夜趕工排版，但看到全班每張笑臉都在書上，你覺得一切都非常值得。",
+          "stats": {
+            "wealth": 2,
+            "health": 6,
+            "wisdom": 8,
+            "social": 16,
+            "morality": 16
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 1
+          },
+          "risk": 0,
+          "addFlag": "c_inclusive"
+        },
+        {
+          "text": "訂出統一的格式規範與催稿死線，逐一核對每位同學的姓名和照片確保零錯誤",
+          "outcome": "紀念冊準時印出且排版工整無誤，雖然過程催得大家有點緊張，但成品極具收藏價值。",
+          "stats": {
+            "wealth": 6,
+            "health": 6,
+            "wisdom": 12,
+            "social": 6,
+            "morality": 12
+          },
+          "mbti": {
+            "E": 0,
+            "I": 1,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "c_editor"
+        }
+      ]
+    },
+    {
+      "id": "y4",
+      "stageIndex": 2,
+      "stage": "二、求學與青春 (13 - 22歲)",
+      "age": 14,
+      "isMilestone": false,
+      "routeTag": null,
+      "requireFlag": null,
+      "excludeFlag": null,
+      "oejtsRef": "OEJTS-SN (既有改良 vs 跨界新題) / TF (可行性 vs 興趣)",
+      "title": "國中科展的題目選擇",
+      "description": "你和兩位同學組隊參加科展，指導老師給了三個方向。決定題目時，你的核心考量是？",
+      "options": [
+        {
+          "text": "選擇一個沒人做過的冷門現象假設，就算實驗過程充滿未知，探索新答案才好玩",
+          "outcome": "中途失敗了三次差點棄賽，但最後修正出的獨特觀點讓評審眼睛一亮，拿到創意大獎。",
+          "stats": {
+            "wealth": 4,
+            "health": 4,
+            "wisdom": 18,
+            "social": 6,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 0,
+            "I": 1,
+            "S": 0,
+            "N": 1,
+            "T": 2,
+            "F": 0,
+            "J": 0,
+            "P": 2
+          },
+          "risk": 1,
+          "addFlag": "y_bold_sci"
+        },
+        {
+          "text": "選擇歷屆得獎題目的延伸改良版，實驗設備學校都有，變因好控制、成功率最高",
+          "outcome": "實驗數據非常漂亮穩定，順利拿下市賽佳作，過程幾乎沒遇過卡關。",
+          "stats": {
+            "wealth": 6,
+            "health": 10,
+            "wisdom": 12,
+            "social": 6,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 1,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "y_steady_sci"
+        },
+        {
+          "text": "挑選跟日常生活環境保護有關的議題，覺得能幫社區解決真實困擾更有動力",
+          "outcome": "你們走訪社區採樣訪談，不只拿到名次，報告還被里長拿去當作環保宣導教材。",
+          "stats": {
+            "wealth": 4,
+            "health": 8,
+            "wisdom": 10,
+            "social": 14,
+            "morality": 14
+          },
+          "mbti": {
+            "E": 1,
+            "I": 0,
+            "S": 1,
+            "N": 0,
+            "T": 0,
+            "F": 2,
+            "J": 1,
+            "P": 0
+          },
+          "risk": 0,
+          "addFlag": "y_civic_sci"
+        }
+      ]
+    },
+    {
+      "id": "y5",
+      "stageIndex": 2,
+      "stage": "二、求學與青春 (13 - 22歲)",
+      "age": 15,
+      "isMilestone": false,
+      "routeTag": null,
+      "requireFlag": null,
+      "excludeFlag": null,
+      "oejtsRef": "OEJTS-IE (考前共學 vs 獨立複習) / JP (進度掌控)",
+      "title": "大考前夕的複習策略",
+      "description": "距離會考只剩一個月，班上幾個成績不錯的朋友約你每天放學一起留校組讀書會互相抽考；但你手邊還有厚厚一疊錯題本還沒消化完。",
+      "options": [
+        {
+          "text": "加入讀書會並提議訂好規則：每天前 40 分鐘各自寫題、最後 20 分鐘互相講解卡關題",
+          "outcome": "透過教別人反而讓你把觀念融會貫通，大家互相打氣撐過了最焦慮的考前倒數。",
+          "stats": {
+            "wealth": 4,
+            "health": 8,
+            "wisdom": 14,
+            "social": 16,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 2,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 1,
+            "F": 2,
+            "J": 2,
+            "P": 0
+          },
+          "risk": 0,
+          "addFlag": "y_study_group"
+        },
+        {
+          "text": "看當天狀態彈性決定，精神好就跟大家討論難題，累了就戴耳機自己刷題換心情",
+          "outcome": "這種不把自己逼太緊的步調讓你考前完全沒失眠，臨場反應非常靈活。",
+          "stats": {
+            "wealth": 4,
+            "health": 12,
+            "wisdom": 12,
+            "social": 10,
+            "morality": 6
+          },
+          "mbti": {
+            "E": 0,
+            "I": 2,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 1
+          },
+          "risk": 0,
+          "addFlag": "y_flex_study"
+        },
+        {
+          "text": "禮貌婉拒每天同行，選擇自己在安靜的書桌按進度清完錯題本，週末再約出來對答案",
+          "outcome": "你保持了極高的專注度與作息規律，考場上發揮得比平常還穩，拿到理想志願。",
+          "stats": {
+            "wealth": 6,
+            "health": 10,
+            "wisdom": 16,
+            "social": 4,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 1,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "y_solo_study"
+        }
+      ]
+    },
+    {
+      "id": "y6",
+      "stageIndex": 2,
+      "stage": "二、求學與青春 (13 - 22歲)",
+      "age": 16,
+      "isMilestone": false,
+      "routeTag": null,
+      "requireFlag": null,
+      "excludeFlag": null,
+      "oejtsRef": "OEJTS-IE (現場互動 vs 線上內容) / SN (吸睛亮點 vs 實務展示)",
+      "title": "高中社團招生人數告急",
+      "description": "你接下社團幹部，卻發現今年新生報名人數不到去年的三分之一，再招不到人社團就要面臨併社。社團博覽會就在下週，你主張怎麼救場？",
+      "options": [
+        {
+          "text": "在攤位設計現場互動小遊戲，自己拿著大聲公熱情招呼路過新生，先聚人氣再聊社團",
+          "outcome": "攤位前大排長龍，當天就簽下二十位新生，雖然喊到差點失聲但成功保住社團。",
+          "stats": {
+            "wealth": 4,
+            "health": 4,
+            "wisdom": 8,
+            "social": 18,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 2,
+            "N": 0,
+            "T": 0,
+            "F": 2,
+            "J": 0,
+            "P": 1
+          },
+          "risk": 0,
+          "addFlag": "y_hype_club"
+        },
+        {
+          "text": "整理出社團歷屆學長姐的學習歷程成果與具體收穫清單，用紮實的升學與技能優勢說服新生",
+          "outcome": "務實派新生與家長都買單，社團成功轉型成口碑極佳的實力派社團。",
+          "stats": {
+            "wealth": 8,
+            "health": 8,
+            "wisdom": 14,
+            "social": 8,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 0,
+            "I": 1,
+            "S": 1,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 1,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "y_value_club"
+        },
+        {
+          "text": "花兩天熬夜剪出一支有故事感的反差短片與海報，精準吸引真正對主題有熱情的同好",
+          "outcome": "影片在新生群組瘋傳，招進來的人數雖不是最多，但每個都是極有向心力的核心戰力。",
+          "stats": {
+            "wealth": 4,
+            "health": 4,
+            "wisdom": 16,
+            "social": 8,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 0,
+            "I": 2,
+            "S": 0,
+            "N": 2,
+            "T": 0,
+            "F": 1,
+            "J": 1,
+            "P": 0
+          },
+          "risk": 1,
+          "addFlag": "y_content_club"
+        }
+      ]
+    },
+    {
+      "id": "y7",
+      "stageIndex": 2,
+      "stage": "二、求學與青春 (13 - 22歲)",
+      "age": 18,
+      "isMilestone": false,
+      "routeTag": null,
+      "requireFlag": null,
+      "excludeFlag": null,
+      "oejtsRef": "OEJTS-TF (就業前景 vs 個人熱愛) / SN (傳統熱門 vs 跨領域新興)",
+      "title": "大學選填志願的關鍵抉擇",
+      "description": "放榜後你的分數剛好落在兩個截然不同的科系之間：一個是就業率極高、家人力推的傳統專業；另一個是剛成立、課程彈性很大的跨領域學程。",
+      "options": [
+        {
+          "text": "先找兩個科系的學長姐約喝咖啡聊真實就讀體驗，綜合內心共鳴與師生氛圍再做決定",
+          "outcome": "聽完真實故事後你豁然開朗，選進了一個非常契合自己個性的環境，大學過得很充實。",
+          "stats": {
+            "wealth": 8,
+            "health": 10,
+            "wisdom": 10,
+            "social": 16,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 2,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": 0,
+          "addFlag": "y_informed_major"
+        },
+        {
+          "text": "選擇就業明確的傳統專業，認為先把吃飯的硬底子打好，未來有餘裕再發展興趣",
+          "outcome": "大學四年課業紮實，畢業前就拿到好幾個面試邀約，生活走得相當安穩。",
+          "stats": {
+            "wealth": 16,
+            "health": 8,
+            "wisdom": 10,
+            "social": 6,
+            "morality": 6
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 2,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "y_traditional_major"
+        },
+        {
+          "text": "選擇跨領域學程，想自由組合不同院所的課程，探索尚未被定義的新興職業方向",
+          "outcome": "你接觸了截然不同的思維與人脈，雖然常得自己摸索出路，但視野比同齡人開闊許多。",
+          "stats": {
+            "wealth": 6,
+            "health": 8,
+            "wisdom": 18,
+            "social": 10,
+            "morality": 6
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 0,
+            "N": 1,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 1
+          },
+          "risk": 1,
+          "addFlag": "y_interdisciplinary"
+        }
+      ]
+    },
+    {
+      "id": "y8",
+      "stageIndex": 2,
+      "stage": "二、求學與青春 (13 - 22歲)",
+      "age": 20,
+      "isMilestone": false,
+      "routeTag": null,
+      "requireFlag": null,
+      "excludeFlag": null,
+      "oejtsRef": "OEJTS-TF (白紙黑字公約 vs 溫和體諒) / IE (直接召開 vs 私下溝通)",
+      "title": "宿舍生活作息的無聲摩擦",
+      "description": "大學四人宿舍裡，有位室友習慣半夜兩點打遊戲開麥克風，已經連續一週影響到隔天要早八的你。你會怎麼解決這件事？",
+      "options": [
+        {
+          "text": "在宿舍群組發起「生活公約討論」，大家一起定好熄燈與音量時段，照共同規矩走",
+          "outcome": "訂出明確時間後紛爭立刻消失，大家相處自在多了，你也展現了成熟的溝通能力。",
+          "stats": {
+            "wealth": 4,
+            "health": 12,
+            "wisdom": 10,
+            "social": 10,
+            "morality": 10
+          },
+          "mbti": {
+            "E": 1,
+            "I": 0,
+            "S": 1,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": 0,
+          "addFlag": "y_rule_maker"
+        },
+        {
+          "text": "趁白天氣氛好時私下買杯飲料找他聊聊，委婉表達自己最近睡眠不足希望能互相體諒",
+          "outcome": "對方有點不好意思地立刻道歉，之後半夜都改戴耳機打字，兩人反而變成了好朋友。",
+          "stats": {
+            "wealth": 2,
+            "health": 12,
+            "wisdom": 8,
+            "social": 16,
+            "morality": 12
+          },
+          "mbti": {
+            "E": 0,
+            "I": 2,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 2,
+            "J": 1,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "y_peacemaker"
+        },
+        {
+          "text": "先自己買副降噪耳塞擋著，同時彈性調整去圖書館補眠，等下學期再順勢換房或外宿",
+          "outcome": "完全避免了正面衝突，你練就了在任何環境都能專注的本事，但也默默吞了不少委屈。",
+          "stats": {
+            "wealth": 4,
+            "health": 8,
+            "wisdom": 12,
+            "social": 6,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 0,
+            "I": 2,
+            "S": 2,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 2
+          },
+          "risk": -1,
+          "addFlag": "y_self_adjust"
+        }
+      ]
+    },
+    {
+      "id": "y9",
+      "stageIndex": 2,
+      "stage": "二、求學與青春 (13 - 22歲)",
+      "age": 21,
+      "isMilestone": false,
+      "routeTag": null,
+      "requireFlag": null,
+      "excludeFlag": null,
+      "oejtsRef": "OEJTS-SN (實戰案例 vs 願景發想) / JP (結構回答 vs 即興發揮)",
+      "title": "暑期實習面試的突發考題",
+      "description": "進入夢想企業的最後一關團體面試，面試官突然丟出一道沒準備過的開放題：「如果給你十萬元預算，你要怎麼讓我們的產品在大學校園爆紅？」",
+      "options": [
+        {
+          "text": "立刻在腦中拆解成「預算分配、目標客群、轉換率指標」三點，條理分明地報出執行方案",
+          "outcome": "面試官對你的邏輯嚴謹度讚不絕口，認為你已經具備直接上線執行的即戰力。",
+          "stats": {
+            "wealth": 12,
+            "health": 6,
+            "wisdom": 16,
+            "social": 8,
+            "morality": 6
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 2,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "y_structured_pitch"
+        },
+        {
+          "text": "拋出一個結合校園迷因與實體快閃的破格企劃，用生動的故事感抓住全場注意力",
+          "outcome": "現場氣氛瞬間被你點燃，面試官笑著說這是今天聽過最有趣、最有記憶點的提案。",
+          "stats": {
+            "wealth": 10,
+            "health": 6,
+            "wisdom": 14,
+            "social": 14,
+            "morality": 6
+          },
+          "mbti": {
+            "E": 2,
+            "I": 0,
+            "S": 0,
+            "N": 2,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": 1,
+          "addFlag": "y_creative_pitch"
+        },
+        {
+          "text": "先仔細聆聽前兩位面試者的想法，接著溫和地把他們的亮點整合起來，補上落地的細節拼圖",
+          "outcome": "你沒有搶風頭卻展現了極高的團隊協作感，面試官私下把你列為最想共事的候選人。",
+          "stats": {
+            "wealth": 10,
+            "health": 8,
+            "wisdom": 12,
+            "social": 16,
+            "morality": 10
+          },
+          "mbti": {
+            "E": 0,
+            "I": 1,
+            "S": 0,
+            "N": 1,
+            "T": 0,
+            "F": 2,
+            "J": 0,
+            "P": 1
+          },
+          "risk": 0,
+          "addFlag": "y_team_pitch"
+        }
+      ]
+    },
+    {
+      "id": "a_corp_3",
+      "stageIndex": 3,
+      "stage": "三、青壯年與職場 (23 - 38歲)",
+      "age": 28,
+      "isMilestone": false,
+      "routeTag": "🏢 大企業穩健線專屬",
+      "requireFlag": "route_corp",
+      "excludeFlag": null,
+      "oejtsRef": "OEJTS-TF (界線明確 vs 補位救火) / JP (SOP化)",
+      "title": "跨部門專案的「三不管」地帶",
+      "description": "一項公司年度大專案上線前夕，出現一塊業務與資訊兩邊都說「不歸我們管」的灰色測試項目，眼看進度就要延誤。",
+      "options": [
+        {
+          "text": "先把權責分工表與過往會議紀錄調出來，理性發信釐清責任歸屬，避免以後變成自己部門的無底洞",
+          "outcome": "你成功守住了部門底線，高層也因此重訂了清晰的分工規範，雖然當下氣氛稍微緊繃。",
+          "stats": {
+            "wealth": 10,
+            "health": 10,
+            "wisdom": 14,
+            "social": 4,
+            "morality": 10
+          },
+          "mbti": {
+            "E": 0,
+            "I": 1,
+            "S": 2,
+            "N": 0,
+            "T": 1,
+            "F": 0,
+            "J": 1,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "corp_boundary"
+        },
+        {
+          "text": "趁機提議成立一個臨時跨部門特遣小組，順便寫出一套自動化腳本把這塊灰色工作永久簡化",
+          "outcome": "你把燙手山芋變成了自己的代表作，半年後因此被破格提拔為專案負責人。",
+          "stats": {
+            "wealth": 16,
+            "health": 4,
+            "wisdom": 18,
+            "social": 10,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 1,
+            "I": 0,
+            "S": 0,
+            "N": 2,
+            "T": 2,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": 1,
+          "addFlag": "corp_innovator"
+        },
+        {
+          "text": "先主動跳下來幫忙把測試補完讓專案順利上線，事後再趁慶功時跟兩邊窗口建立好交情",
+          "outcome": "專案順利過關，跨部門同事都欠你一個人情，但你那週連續加班到晚上十點。",
+          "stats": {
+            "wealth": 12,
+            "health": 2,
+            "wisdom": 8,
+            "social": 18,
+            "morality": 12
+          },
+          "mbti": {
+            "E": 1,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 1
+          },
+          "risk": 0,
+          "addFlag": "corp_helper"
+        }
+      ]
+    },
+    {
+      "id": "a_corp_4",
+      "stageIndex": 3,
+      "stage": "三、青壯年與職場 (23 - 38歲)",
+      "age": 33,
+      "isMilestone": false,
+      "routeTag": "🏢 大企業穩健線專屬",
+      "requireFlag": "route_corp",
+      "excludeFlag": null,
+      "oejtsRef": "OEJTS-IE (一對一傾聽 vs 大會宣導) / SN (實測對照)",
+      "title": "推行新系統的內部阻力",
+      "description": "你奉命在部門推行全新的數位簽核系統，能省下大量紙本作業，但幾位資深前輩習慣舊流程，私下抱怨不斷、故意拖延上線。",
+      "options": [
+        {
+          "text": "先允許新舊系統並行兩週，邊收大家實際操作的回饋邊動態微調介面，降低陣痛期",
+          "outcome": "雖然過渡期工作量加倍，但彈性的做法成功消弭了反彈，還順手改出了更好用的版本。",
+          "stats": {
+            "wealth": 10,
+            "health": 6,
+            "wisdom": 14,
+            "social": 12,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 0,
+            "I": 1,
+            "S": 0,
+            "N": 1,
+            "T": 0,
+            "F": 2,
+            "J": 0,
+            "P": 0
+          },
+          "risk": 0,
+          "addFlag": "corp_agile"
+        },
+        {
+          "text": "製作一份超詳細的圖解操作手冊，並拉出新舊流程耗時對比數據，用客觀效率說服大家",
+          "outcome": "數據讓人無話可說，系統在一個月內穩定切換完成，你的執行紀律獲得高層肯定。",
+          "stats": {
+            "wealth": 12,
+            "health": 8,
+            "wisdom": 16,
+            "social": 6,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 1,
+            "N": 0,
+            "T": 1,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "corp_documenter"
+        },
+        {
+          "text": "逐一找那幾位前輩喝咖啡傾聽他們的擔憂，請他們擔任「試用顧問」一起挑系統毛病",
+          "outcome": "被尊重的前輩反而成了最熱心的推廣大使，新系統在毫無怨言的氣氛下順利落地。",
+          "stats": {
+            "wealth": 10,
+            "health": 8,
+            "wisdom": 10,
+            "social": 18,
+            "morality": 12
+          },
+          "mbti": {
+            "E": 2,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 1,
+            "P": 1
+          },
+          "risk": 0,
+          "addFlag": "corp_empath"
+        }
+      ]
+    },
+    {
+      "id": "a_start_3",
+      "stageIndex": 3,
+      "stage": "三、青壯年與職場 (23 - 38歲)",
+      "age": 28,
+      "isMilestone": false,
+      "routeTag": "🚀 新創冒險線專屬",
+      "requireFlag": "route_startup",
+      "excludeFlag": null,
+      "oejtsRef": "OEJTS-TF (挽留情感 vs 快速備案) / JP (危機應變)",
+      "title": "核心技術夥伴突然提離職",
+      "description": "產品大改版前一個月，負責底層架構的核心夥伴因家庭經濟壓力突然提出離職。少了他在，上線日期眼看就要開天窗。",
+      "options": [
+        {
+          "text": "真誠約他深談了解家庭困境，試著爭取改為「遠端彈性顧問制」，既體諒他又能平順交接",
+          "outcome": "對方感動地答應留任顧問協助度過上線期，你們不只保住了進度，更保住了珍貴情誼。",
+          "stats": {
+            "wealth": 8,
+            "health": 8,
+            "wisdom": 10,
+            "social": 18,
+            "morality": 14
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 2,
+            "J": 1,
+            "P": 1
+          },
+          "risk": 0,
+          "addFlag": "start_empathetic"
+        },
+        {
+          "text": "趁機把原本過於複雜的舊架構大砍重練，改導入最新 AI 開發工具加速重寫，化危機為轉機",
+          "outcome": "那一個月幾乎睡在辦公室，但重寫後的系統效能快了三倍，維護成本還直接腰斬。",
+          "stats": {
+            "wealth": 14,
+            "health": 0,
+            "wisdom": 18,
+            "social": 8,
+            "morality": 6
+          },
+          "mbti": {
+            "E": 0,
+            "I": 1,
+            "S": 0,
+            "N": 0,
+            "T": 1,
+            "F": 0,
+            "J": 0,
+            "P": 2
+          },
+          "risk": 1,
+          "addFlag": "start_rebuilder"
+        },
+        {
+          "text": "立刻盤點所有未完成模組與技術債，把功能砍半保住最核心的上線項目，同時啟動外包支援",
+          "outcome": "你用冷靜的止血決策讓產品如期發布，沒被單一成員離職擊垮，團隊抗壓性大增。",
+          "stats": {
+            "wealth": 10,
+            "health": 4,
+            "wisdom": 16,
+            "social": 6,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 0,
+            "I": 1,
+            "S": 2,
+            "N": 0,
+            "T": 2,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "start_pragmatic"
+        }
+      ]
+    },
+    {
+      "id": "a_start_4",
+      "stageIndex": 3,
+      "stage": "三、青壯年與職場 (23 - 38歲)",
+      "age": 33,
+      "isMilestone": false,
+      "routeTag": "🚀 新創冒險線專屬",
+      "requireFlag": "route_startup",
+      "excludeFlag": null,
+      "oejtsRef": "OEJTS-SN (深耕現有客群 vs 徹底轉型 Pivot) / IE (市場訪談 vs 數據洞察)",
+      "title": "用戶成長停滯的轉型難題",
+      "description": "產品穩定營運兩年，但新增用戶數已連續三季停滯。帳上資金還算充裕，團隊對下一步方向意見分裂。",
+      "options": [
+        {
+          "text": "親自帶隊舉辦十場用戶線下見面會，面對面聽忠實粉絲的真實故事，從社群共創找新方向",
+          "outcome": "粉絲提出了你們從沒想過的使用場景，品牌凝聚力暴增，靠口碑帶來了新一波自然成長。",
+          "stats": {
+            "wealth": 10,
+            "health": 8,
+            "wisdom": 10,
+            "social": 18,
+            "morality": 10
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 2,
+            "N": 0,
+            "T": 0,
+            "F": 2,
+            "J": 0,
+            "P": 1
+          },
+          "risk": 0,
+          "addFlag": "start_community"
+        },
+        {
+          "text": "大膽啟動轉型（Pivot），把底層技術套用到全新的熱門垂直市場，重新點燃十倍成長想像",
+          "outcome": "過程燒掉一半存款讓人冷汗直流，但新市場瞬間引爆需求，公司估值翻了五倍。",
+          "stats": {
+            "wealth": 16,
+            "health": 2,
+            "wisdom": 18,
+            "social": 10,
+            "morality": 6
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 1,
+            "F": 0,
+            "J": 0,
+            "P": 2
+          },
+          "risk": 1,
+          "addFlag": "start_pivot"
+        },
+        {
+          "text": "不盲目擴張，直接深挖現有付費客戶的痛點，推出高毛利的進階訂閱方案先把獲利做穩",
+          "outcome": "雖然沒有爆發性新聞版面，但公司現金流轉正並開始穩定分紅，活成了最健康的小而美企業。",
+          "stats": {
+            "wealth": 18,
+            "health": 10,
+            "wisdom": 12,
+            "social": 6,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 1,
+            "N": 0,
+            "T": 1,
+            "F": 0,
+            "J": 1,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "start_profitable"
+        }
+      ]
+    },
+    {
+      "id": "a_exp_3",
+      "stageIndex": 3,
+      "stage": "三、青壯年與職場 (23 - 38歲)",
+      "age": 29,
+      "isMilestone": false,
+      "routeTag": "🎓 專業深造線專屬",
+      "requireFlag": "route_expert",
+      "excludeFlag": null,
+      "oejtsRef": "OEJTS-SN (傳統紮實功底 vs 擁抱新工具) / JP (系統整合)",
+      "title": "AI 工具對傳統專業的衝擊",
+      "description": "新一代 AI 工具開始能自動完成你這行一半的基礎分析工作，資深前輩群起抵制，年輕同業則陷入焦慮。你決定怎麼因應？",
+      "options": [
+        {
+          "text": "立刻把 AI 融入自己的工作流，將省下的時間轉去做更高階的跨領域策略顧問服務",
+          "outcome": "你的產出效率暴增三倍，成為業界最先完成轉型的新世代專家，報價水漲船高。",
+          "stats": {
+            "wealth": 18,
+            "health": 8,
+            "wisdom": 16,
+            "social": 8,
+            "morality": 6
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 0,
+            "N": 2,
+            "T": 1,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": 1,
+          "addFlag": "exp_ai_adopter"
+        },
+        {
+          "text": "專攻 AI 最容易出錯的「高難度審核與合規把關」，把不可替代的專業細節磨到極致",
+          "outcome": "當市場充滿 AI 粗製濫造的報告時，客戶反而更願意花高價請你做最終簽核把關。",
+          "stats": {
+            "wealth": 14,
+            "health": 8,
+            "wisdom": 18,
+            "social": 4,
+            "morality": 12
+          },
+          "mbti": {
+            "E": 0,
+            "I": 2,
+            "S": 1,
+            "N": 0,
+            "T": 2,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "exp_auditor"
+        },
+        {
+          "text": "發起同業讀書會與工作坊，帶著焦慮的同輩與前輩一起實測新工具，共同找出人機協作規範",
+          "outcome": "你成了業界公認的意見領袖，累積了極佳的同業人脈與公信力。",
+          "stats": {
+            "wealth": 10,
+            "health": 8,
+            "wisdom": 12,
+            "social": 18,
+            "morality": 12
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 0,
+            "N": 2,
+            "T": 0,
+            "F": 2,
+            "J": 2,
+            "P": 0
+          },
+          "risk": 0,
+          "addFlag": "exp_educator"
+        }
+      ]
+    },
+    {
+      "id": "a_exp_4",
+      "stageIndex": 3,
+      "stage": "三、青壯年與職場 (23 - 38歲)",
+      "age": 35,
+      "isMilestone": false,
+      "routeTag": "🎓 專業深造線專屬",
+      "requireFlag": "route_expert",
+      "excludeFlag": null,
+      "oejtsRef": "OEJTS-TF (專業原則 vs 商業彈性) / JP (契約界線)",
+      "title": "高價但要求壓縮品質的委託案",
+      "description": "一位知名大客戶開出平常兩倍的豐厚酬勞，要求你一個月內完成大型專案，但必須跳過部分你認為很重要的長期驗證步驟。",
+      "options": [
+        {
+          "text": "直接婉拒，認為專業名聲需要十年累積、卻可能因一次草率簽字毀於一旦",
+          "outcome": "荷包少了一大筆進帳，但你嚴謹的風骨在圈內傳開，反而引來更看重品質的頂級客戶。",
+          "stats": {
+            "wealth": 6,
+            "health": 10,
+            "wisdom": 14,
+            "social": 6,
+            "morality": 20
+          },
+          "mbti": {
+            "E": 0,
+            "I": 1,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 2,
+            "J": 2,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "exp_purist"
+        },
+        {
+          "text": "主動跟客戶面談了解他們趕時間的真正壓力，設計出「分階段交付＋加速驗證」的折衷架構",
+          "outcome": "客戶驚訝於你的用心與彈性，不只接受新方案，還簽下了未來三年的長期顧問約。",
+          "stats": {
+            "wealth": 14,
+            "health": 6,
+            "wisdom": 14,
+            "social": 16,
+            "morality": 10
+          },
+          "mbti": {
+            "E": 2,
+            "I": 0,
+            "S": 0,
+            "N": 1,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": 0,
+          "addFlag": "exp_consultant"
+        },
+        {
+          "text": "接案但堅持在合約白紙黑字載明「未經長期驗證之風險免責條款」，按商業規則辦事",
+          "outcome": "你順利賺進豐厚報酬又保護了自己免於法律風險，展現了極度精明的商業頭腦。",
+          "stats": {
+            "wealth": 18,
+            "health": 8,
+            "wisdom": 12,
+            "social": 8,
+            "morality": 4
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 2,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 1,
+            "P": 0
+          },
+          "risk": 0,
+          "addFlag": "exp_commercial"
+        }
+      ]
+    },
+    {
+      "id": "a_gen_2",
+      "stageIndex": 3,
+      "stage": "三、青壯年與職場 (23 - 38歲)",
+      "age": 29,
+      "isMilestone": false,
+      "routeTag": null,
+      "requireFlag": null,
+      "excludeFlag": null,
+      "oejtsRef": "OEJTS-TF (法規證據 vs 人情協商) / JP (長遠解方)",
+      "title": "租屋處漏水與房東的修繕拉鋸",
+      "description": "梅雨季來臨，你租了兩年的房子天花板開始滲水。房東態度消極，希望你自己先拿水桶接、拖到租約到期再處理。",
+      "options": [
+        {
+          "text": "拍照錄影存證並整理租賃契約條文，禮貌但堅定地發書面通知要求限期修繕或減免租金",
+          "outcome": "房東見你準備周全不敢敷衍，三天內就派師傅來徹底修好，你守住了自己的居住權益。",
+          "stats": {
+            "wealth": 10,
+            "health": 10,
+            "wisdom": 14,
+            "social": 4,
+            "morality": 10
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 1,
+            "F": 0,
+            "J": 2,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "a_assertive"
+        },
+        {
+          "text": "打電話語氣溫和地跟房東分析「現在不修以後壁癌會花更多錢」，順便幫他問好水電師傅報價",
+          "outcome": "房東覺得你很替他著想，爽快答應全額出錢，之後續約還完全沒漲你房租。",
+          "stats": {
+            "wealth": 12,
+            "health": 10,
+            "wisdom": 10,
+            "social": 16,
+            "morality": 10
+          },
+          "mbti": {
+            "E": 2,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 2,
+            "J": 2,
+            "P": 0
+          },
+          "risk": 0,
+          "addFlag": "a_persuader"
+        },
+        {
+          "text": "懶得陷入漫長拉鋸戰，乾脆把這件事當契機，馬上開始看新房子準備搬到環境更好的區域",
+          "outcome": "雖然多花了一筆搬家費，但你意外找到一間採光超棒的新住處，生活品質大躍進。",
+          "stats": {
+            "wealth": 4,
+            "health": 14,
+            "wisdom": 10,
+            "social": 8,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 0,
+            "I": 1,
+            "S": 0,
+            "N": 1,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": 1,
+          "addFlag": "a_mover"
+        }
+      ]
+    },
+    {
+      "id": "a_gen_3",
+      "stageIndex": 3,
+      "stage": "三、青壯年與職場 (23 - 38歲)",
+      "age": 36,
+      "isMilestone": false,
+      "routeTag": null,
+      "requireFlag": null,
+      "excludeFlag": null,
+      "oejtsRef": "OEJTS-SN (財務模型試算 vs 品牌願景) / TF (公私分明 vs 兄弟情誼)",
+      "title": "十年老友的副業合資邀約",
+      "description": "認識十年的好友想在市區開一間特色餐酒館，他極有品味但缺資金與管理經驗，邀請你出資五十萬一起當合夥人。",
+      "options": [
+        {
+          "text": "請他先拿出完整的損益試算表與退場條款，審慎評估覺得風險太高就坦白婉拒，改以顧問身分幫忙",
+          "outcome": "好友起初有點失落，但後來餐飲業競爭激烈，你的冷靜提醒讓他沒盲目負債，友誼長存。",
+          "stats": {
+            "wealth": 14,
+            "health": 10,
+            "wisdom": 14,
+            "social": 8,
+            "morality": 10
+          },
+          "mbti": {
+            "E": 0,
+            "I": 2,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 2,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "a_prudent_friend"
+        },
+        {
+          "text": "被他的熱情與品牌概念打動，決定投入一筆輸得起的資金，週末還一起去店裡招呼客人圓夢",
+          "outcome": "小店成了朋友圈最愛的秘密基地，雖然前兩年幾乎沒賺錢，但你們收穫了滿滿的快樂回憶。",
+          "stats": {
+            "wealth": 4,
+            "health": 6,
+            "wisdom": 10,
+            "social": 18,
+            "morality": 10
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 1,
+            "J": 0,
+            "P": 0
+          },
+          "risk": 1,
+          "addFlag": "a_dream_partner"
+        },
+        {
+          "text": "提議先別急著租高價店面，改用低成本的「週末市集快閃攤位」試營運三個月驗證市場再說",
+          "outcome": "這個精實測試點子大獲成功，你們用極小代價摸清了客群喜好，後來開店一炮而紅。",
+          "stats": {
+            "wealth": 16,
+            "health": 8,
+            "wisdom": 16,
+            "social": 12,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 1,
+            "N": 0,
+            "T": 2,
+            "F": 0,
+            "J": 0,
+            "P": 2
+          },
+          "risk": 0,
+          "addFlag": "a_lean_tester"
+        }
+      ]
+    },
+    {
+      "id": "m_corp_2",
+      "stageIndex": 4,
+      "stage": "四、中年轉折點 (39 - 65歲)",
+      "age": 48,
+      "isMilestone": false,
+      "routeTag": "🏢 大企業穩健線專屬",
+      "requireFlag": "route_corp",
+      "excludeFlag": null,
+      "oejtsRef": "OEJTS-IE (主動破冰 vs 靜觀其變) / JP (適應新制)",
+      "title": "空降新主管的作風磨合",
+      "description": "總公司空降了一位風格強勢的新主管，上任第一個月就推翻了你過去三年建立的部門作業標準，團隊士氣陷入低潮。",
+      "options": [
+        {
+          "text": "順勢把這場變動當成跳板，開始物色內部其他創新事業部或外部獵頭的全新機會",
+          "outcome": "半年後你成功轉調到更有發揮空間的新部門，跳脫了原本一成不變的舒適圈。",
+          "stats": {
+            "wealth": 12,
+            "health": 10,
+            "wisdom": 14,
+            "social": 10,
+            "morality": 6
+          },
+          "mbti": {
+            "E": 0,
+            "I": 1,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 2
+          },
+          "risk": 1,
+          "addFlag": "m_corp_leaper"
+        },
+        {
+          "text": "主動約新主管一對一深談，直接對齊他最在乎的年度 KPI，同時幫部屬爭取合理的過渡空間",
+          "outcome": "新主管欣賞你沒有預設立場且懂大局，很快把你納為核心智囊，部門也平穩度過磨合期。",
+          "stats": {
+            "wealth": 14,
+            "health": 8,
+            "wisdom": 12,
+            "social": 16,
+            "morality": 10
+          },
+          "mbti": {
+            "E": 2,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 1,
+            "F": 2,
+            "J": 2,
+            "P": 0
+          },
+          "risk": 0,
+          "addFlag": "m_corp_bridge"
+        },
+        {
+          "text": "先安靜觀察一個月摸清他的決策邏輯，用扎實的業績數據證明自己團隊的不可替代性",
+          "outcome": "幾次關鍵專案靠你的穩健執行過關後，新主管開始完全放權給你，不再過度干預。",
+          "stats": {
+            "wealth": 14,
+            "health": 8,
+            "wisdom": 16,
+            "social": 6,
+            "morality": 10
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 1,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "m_corp_rock"
+        }
+      ]
+    },
+    {
+      "id": "m_corp_3",
+      "stageIndex": 4,
+      "stage": "四、中年轉折點 (39 - 65歲)",
+      "age": 54,
+      "isMilestone": false,
+      "routeTag": "🏢 大企業穩健線專屬",
+      "requireFlag": "route_corp",
+      "excludeFlag": null,
+      "oejtsRef": "OEJTS-SN (精算優退金 vs 開啟第二人生) / JP (提早布局)",
+      "title": "優渥的提前優退方案",
+      "description": "公司組織瘦身，向年資滿二十年的資深主管開出條件極佳的「自願提前優退方案」。領了這筆錢你不用再應付高壓職場，但也代表正式告別大企業舞台。",
+      "options": [
+        {
+          "text": "精算退休金、通膨與醫療預備金後，確認資產已足夠支撐餘生，果斷簽字提早享受自由",
+          "outcome": "你把黃金歲月留給了健康與家人，每天睡到自然醒，成了老同事們最羨慕的人生贏家。",
+          "stats": {
+            "wealth": 14,
+            "health": 18,
+            "wisdom": 10,
+            "social": 10,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 2,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 1,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "m_early_retire"
+        },
+        {
+          "text": "領取優退金後不急著養老，轉身將二十年經驗包裝成獨立企業顧問，開啟彈性第二曲線",
+          "outcome": "不用打卡卻照樣有穩定顧問費進帳，你找回了對工作的熱情，視野更加開闊。",
+          "stats": {
+            "wealth": 16,
+            "health": 10,
+            "wisdom": 16,
+            "social": 12,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 2,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 2
+          },
+          "risk": 1,
+          "addFlag": "m_second_curve"
+        },
+        {
+          "text": "選擇留下來陪團隊走完最後一哩轉型路，親手把幾位看好的年輕幹部扶上位置再功成身退",
+          "outcome": "你多扛了三年高壓，但退休那天全體部屬含淚歡送，這份傳承的情誼無價。",
+          "stats": {
+            "wealth": 12,
+            "health": 6,
+            "wisdom": 10,
+            "social": 18,
+            "morality": 16
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 1,
+            "N": 0,
+            "T": 0,
+            "F": 2,
+            "J": 0,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "m_loyal_pillar"
+        }
+      ]
+    },
+    {
+      "id": "m_start_2",
+      "stageIndex": 4,
+      "stage": "四、中年轉折點 (39 - 65歲)",
+      "age": 48,
+      "isMilestone": false,
+      "routeTag": "🚀 新創冒險線專屬",
+      "requireFlag": "route_startup",
+      "excludeFlag": null,
+      "oejtsRef": "OEJTS-TF (果斷停損 vs 信任團隊) / SN (在地調研)",
+      "title": "拓展海外市場的本地化挫敗",
+      "description": "你在國內大獲成功的模式複製到海外市場卻水土不服，第一年虧損超乎預期。董事會要求你決定要立刻撤出停損，還是再砸錢調整。",
+      "options": [
+        {
+          "text": "改找當地已經有通路的合作夥伴合資授權，由對方主導營運、你們只輸出核心技術",
+          "outcome": "大幅降低了營運風險又保住了海外火種，成為公司最省心的一筆長期授權收入。",
+          "stats": {
+            "wealth": 16,
+            "health": 10,
+            "wisdom": 14,
+            "social": 12,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 1,
+            "I": 0,
+            "S": 1,
+            "N": 1,
+            "T": 1,
+            "F": 0,
+            "J": 1,
+            "P": 0
+          },
+          "risk": 0,
+          "addFlag": "m_start_alliance"
+        },
+        {
+          "text": "嚴格遵守財務紀律立刻停損撤出，把資源拉回利潤最穩固的本土市場深耕",
+          "outcome": "公司瞬間止血恢復高獲利，股東佩服你的果決，沒讓感性拖垮整個事業。",
+          "stats": {
+            "wealth": 16,
+            "health": 10,
+            "wisdom": 14,
+            "social": 6,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 2,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 2,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "m_start_disciplined"
+        },
+        {
+          "text": "親自飛去當地住三個月，跟在地夥伴與消費者深度交流，徹底放權改寫在地化產品",
+          "outcome": "你摸透了當地文化眉角，第二年奇蹟般轉虧為盈，成功打通國際版圖。",
+          "stats": {
+            "wealth": 14,
+            "health": 4,
+            "wisdom": 16,
+            "social": 16,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 0,
+            "N": 2,
+            "T": 0,
+            "F": 2,
+            "J": 0,
+            "P": 0
+          },
+          "risk": 1,
+          "addFlag": "m_start_global"
+        }
+      ]
+    },
+    {
+      "id": "m_start_3",
+      "stageIndex": 4,
+      "stage": "四、中年轉折點 (39 - 65歲)",
+      "age": 54,
+      "isMilestone": false,
+      "routeTag": "🚀 新創冒險線專屬",
+      "requireFlag": "route_startup",
+      "excludeFlag": null,
+      "oejtsRef": "OEJTS-TF (空降專業經理人 vs 內部提拔老臣) / JP (接班制度)",
+      "title": "事業的世代交替與接班人",
+      "description": "打拚了二十多年，你準備退居幕後擔任顧問，需要挑選下一任執行長。檯面上有兩位人選：外聘的頂尖專業經理人，或跟著你從草創打拚上來的老夥伴。",
+      "options": [
+        {
+          "text": "打破單一接班人思維，改成「三人輪值執行委員會」，讓不同世代與專長在磨合中選出真正領袖",
+          "outcome": "這個前衛機制激發出意想不到的創新活力，成功避免了接班斷層的風險。",
+          "stats": {
+            "wealth": 12,
+            "health": 8,
+            "wisdom": 18,
+            "social": 12,
+            "morality": 10
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 0,
+            "N": 1,
+            "T": 1,
+            "F": 0,
+            "J": 0,
+            "P": 2
+          },
+          "risk": 1,
+          "addFlag": "m_start_council"
+        },
+        {
+          "text": "把棒子交給最懂公司文化與初心的老夥伴，並在旁陪跑兩年幫他補足管理短板",
+          "outcome": "團隊士氣極為高昂，企業靈魂得以完整延續，這份信任成了業界傳頌的佳話。",
+          "stats": {
+            "wealth": 10,
+            "health": 8,
+            "wisdom": 10,
+            "social": 18,
+            "morality": 16
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 1
+          },
+          "risk": 0,
+          "addFlag": "m_start_culture"
+        },
+        {
+          "text": "聘請制度經驗豐富的專業經理人，建立完善的公司治理架構，讓企業走向百年制度化",
+          "outcome": "公司營收與體質邁上新台階，雖然少了點當年的江湖草創味，但發展無比穩健。",
+          "stats": {
+            "wealth": 18,
+            "health": 10,
+            "wisdom": 14,
+            "social": 6,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 0,
+            "I": 2,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 2,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "m_start_gov"
+        }
+      ]
+    },
+    {
+      "id": "m_exp_2",
+      "stageIndex": 4,
+      "stage": "四、中年轉折點 (39 - 65歲)",
+      "age": 48,
+      "isMilestone": false,
+      "routeTag": "🎓 專業深造線專屬",
+      "requireFlag": "route_expert",
+      "excludeFlag": null,
+      "oejtsRef": "OEJTS-IE (登台授課 vs 專著寫書) / TF (培育後進)",
+      "title": "母校的客座教授邀請",
+      "description": "母校系主任親自邀請你每週撥出半天回校開一門實務選修課。鐘點費不高，但能直接影響下一代學生；同一時間你的本業案量正值高峰。",
+      "options": [
+        {
+          "text": "提議把課程改為「企業真實專案實習營」，讓學生直接跟著你手上的案子邊做邊學",
+          "outcome": "學生獲得了最震撼的實戰體驗，而你也順勢從中發掘了好幾位未來的得力助手。",
+          "stats": {
+            "wealth": 12,
+            "health": 6,
+            "wisdom": 14,
+            "social": 14,
+            "morality": 12
+          },
+          "mbti": {
+            "E": 1,
+            "I": 0,
+            "S": 2,
+            "N": 0,
+            "T": 1,
+            "F": 0,
+            "J": 0,
+            "P": 2
+          },
+          "risk": 1,
+          "addFlag": "m_exp_studio"
+        },
+        {
+          "text": "爽快答應開課，喜歡站上講台跟年輕世代互動，把教科書沒寫的業界實戰直接傳下去",
+          "outcome": "你的課堂年年爆滿，不只收穫了一群優秀的徒弟，跟年輕人互動也讓你的思維永保敏銳。",
+          "stats": {
+            "wealth": 6,
+            "health": 8,
+            "wisdom": 14,
+            "social": 18,
+            "morality": 14
+          },
+          "mbti": {
+            "E": 2,
+            "I": 0,
+            "S": 0,
+            "N": 1,
+            "T": 0,
+            "F": 1,
+            "J": 2,
+            "P": 0
+          },
+          "risk": 0,
+          "addFlag": "m_exp_teacher"
+        },
+        {
+          "text": "婉拒固定週課，改以「每學期兩場精華講座＋撰寫系統化實務專書」的方式來傳承",
+          "outcome": "你保住了本業與生活節奏，而那本邏輯嚴謹的專書成為全國相關科系的必讀聖經。",
+          "stats": {
+            "wealth": 14,
+            "health": 10,
+            "wisdom": 18,
+            "social": 6,
+            "morality": 12
+          },
+          "mbti": {
+            "E": 0,
+            "I": 2,
+            "S": 1,
+            "N": 1,
+            "T": 0,
+            "F": 0,
+            "J": 2,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "m_exp_author"
+        }
+      ]
+    },
+    {
+      "id": "m_exp_3",
+      "stageIndex": 4,
+      "stage": "四、中年轉折點 (39 - 65歲)",
+      "age": 54,
+      "isMilestone": false,
+      "routeTag": "🎓 專業深造線專屬",
+      "requireFlag": "route_expert",
+      "excludeFlag": null,
+      "oejtsRef": "OEJTS-TF (制度改革 vs 保護無辜者) / JP (徹底清查)",
+      "title": "專業圈爆發重大信任危機",
+      "description": "你所屬的專業公會爆出部分同業造假醜聞，社會大眾對整個行業的信任跌至谷底。作為德高望重的資深前輩，大家都在看你怎麼表態。",
+      "options": [
+        {
+          "text": "趁機導入區塊鏈或數位履歷驗證技術，用全新的科技工具從根本杜絕人為造假的空間",
+          "outcome": "你的創新提案直接改寫了整個產業的標準作業模式，成了時代轉折點的關鍵推手。",
+          "stats": {
+            "wealth": 14,
+            "health": 8,
+            "wisdom": 18,
+            "social": 10,
+            "morality": 12
+          },
+          "mbti": {
+            "E": 0,
+            "I": 2,
+            "S": 0,
+            "N": 2,
+            "T": 1,
+            "F": 0,
+            "J": 0,
+            "P": 2
+          },
+          "risk": 1,
+          "addFlag": "m_exp_tech_reformer"
+        },
+        {
+          "text": "主導推動最嚴格的「第三方強制複核與公開透明制度」，就算短期會增加同業成本也在所不惜",
+          "outcome": "雖然被少數保守派抱怨太苛刻，但三年後整個產業因為你的鐵腕改革重拾社會高度信任。",
+          "stats": {
+            "wealth": 8,
+            "health": 8,
+            "wisdom": 16,
+            "social": 8,
+            "morality": 20
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 1,
+            "N": 0,
+            "T": 2,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": 0,
+          "addFlag": "m_exp_reformer"
+        },
+        {
+          "text": "站出來召開跨界說明會，一方面公開譴責造假，一方面替大多數兢兢業業的基層同業發聲",
+          "outcome": "你溫暖而堅定的發言穩住了業界軍心，也讓大眾看見這個行業依然有值得信賴的良心。",
+          "stats": {
+            "wealth": 10,
+            "health": 8,
+            "wisdom": 10,
+            "social": 18,
+            "morality": 16
+          },
+          "mbti": {
+            "E": 2,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 2,
+            "J": 2,
+            "P": 0
+          },
+          "risk": 0,
+          "addFlag": "m_exp_spokesperson"
+        }
+      ]
+    },
+    {
+      "id": "m_gen_3",
+      "stageIndex": 4,
+      "stage": "四、中年轉折點 (39 - 65歲)",
+      "age": 42,
+      "isMilestone": false,
+      "routeTag": null,
+      "requireFlag": null,
+      "excludeFlag": null,
+      "oejtsRef": "OEJTS-TF (專業長照分工 vs 親力親為陪伴) / JP (財務與照護排班)",
+      "title": "家中長輩的照護分工",
+      "description": "家中長輩年事已高、體力明顯退化，需要有人定期陪同就醫與照料日常。你正處於事業關鍵期，手足之間也各有家庭與難處。",
+      "options": [
+        {
+          "text": "研究各種智慧居家監測設備與政府長照資源，靈活搭配日間照顧中心讓長輩保有社交活力",
+          "outcome": "你用聰明的新工具大幅減輕了全家的照護壓力，長輩在日照中心還交到不少新朋友。",
+          "stats": {
+            "wealth": 12,
+            "health": 12,
+            "wisdom": 16,
+            "social": 12,
+            "morality": 10
+          },
+          "mbti": {
+            "E": 0,
+            "I": 2,
+            "S": 0,
+            "N": 0,
+            "T": 1,
+            "F": 0,
+            "J": 0,
+            "P": 2
+          },
+          "risk": 0,
+          "addFlag": "m_smart_care"
+        },
+        {
+          "text": "不忍長輩面對陌生照服員會孤單，主動把工作步調放慢，多留週末親自陪他們吃飯散步",
+          "outcome": "事業少衝了一小步，但長輩每天臉上的笑容與家人緊密的凝聚力，讓你毫無遺憾。",
+          "stats": {
+            "wealth": 6,
+            "health": 8,
+            "wisdom": 8,
+            "social": 18,
+            "morality": 18
+          },
+          "mbti": {
+            "E": 0,
+            "I": 2,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 2,
+            "J": 2,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "m_devoted_child"
+        },
+        {
+          "text": "召集全家人開家庭會議，客觀盤點每個人的財務與時間，明確劃分出錢、出力與聘請專業照護的比例",
+          "outcome": "事先把話說清楚避免了日後的互相埋怨，長輩也獲得了最專業且穩定的醫療照顧。",
+          "stats": {
+            "wealth": 10,
+            "health": 10,
+            "wisdom": 14,
+            "social": 10,
+            "morality": 14
+          },
+          "mbti": {
+            "E": 2,
+            "I": 0,
+            "S": 2,
+            "N": 0,
+            "T": 2,
+            "F": 0,
+            "J": 2,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "m_family_planner"
+        }
+      ]
+    },
+    {
+      "id": "m_gen_4",
+      "stageIndex": 4,
+      "stage": "四、中年轉折點 (39 - 65歲)",
+      "age": 60,
+      "isMilestone": false,
+      "routeTag": null,
+      "requireFlag": null,
+      "excludeFlag": null,
+      "oejtsRef": "OEJTS-SN (市區醫療機能 vs 郊區田園夢想) / JP (留足現金流)",
+      "title": "六十歲的理想居所規劃",
+      "description": "步入耳順之年，你有一筆積蓄打算換一間陪伴自己下半輩子的養老居所。看著房仲提供的三個截然不同的物件，你最心動哪一個？",
+      "options": [
+        {
+          "text": "暫時不急著把錢鎖死在房子裡，保留充裕現金，打算每年在不同喜歡的城市長住體驗",
+          "outcome": "你過著像候鳥一樣自由的退休生活，結交了來自各地的忘年之交，眼界持續拓寬。",
+          "stats": {
+            "wealth": 12,
+            "health": 12,
+            "wisdom": 14,
+            "social": 14,
+            "morality": 6
+          },
+          "mbti": {
+            "E": 1,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": 1,
+          "addFlag": "m_nomad_retire"
+        },
+        {
+          "text": "買下郊區有院子的景觀小屋，把多年夢想的木工坊、小菜園與觀星露台一次實現",
+          "outcome": "雖然開車進城遠了點，但每天在鳥鳴與山風中醒來，你的心靈得到了前所未有的富足。",
+          "stats": {
+            "wealth": 8,
+            "health": 14,
+            "wisdom": 16,
+            "social": 6,
+            "morality": 10
+          },
+          "mbti": {
+            "E": 0,
+            "I": 2,
+            "S": 0,
+            "N": 2,
+            "T": 0,
+            "F": 2,
+            "J": 0,
+            "P": 1
+          },
+          "risk": 1,
+          "addFlag": "m_dream_home"
+        },
+        {
+          "text": "選市中心醫院與捷運旁的電梯小宅，看重未來二十年看病、採買與無障礙的現實便利性",
+          "outcome": "生活機能無可挑剔，就算到了八十歲依然能輕鬆出門走走，完全不用麻煩晚輩接送。",
+          "stats": {
+            "wealth": 14,
+            "health": 16,
+            "wisdom": 12,
+            "social": 8,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 0,
+            "I": 1,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 2,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "m_practical_home"
+        }
+      ]
+    },
+    {
+      "id": "o3",
+      "stageIndex": 5,
+      "stage": "五、晚年與百歲傳承 (66 - 100歲)",
+      "age": 69,
+      "isMilestone": false,
+      "routeTag": null,
+      "requireFlag": null,
+      "excludeFlag": null,
+      "oejtsRef": "OEJTS-TF (數據透明 vs 鄰里和氣) / IE (公開主持 vs 幕後把關)",
+      "title": "社區公共空間的改建爭議",
+      "description": "你居住的社區打算把閒置交誼廳改建，年輕住戶想要健身房，長輩住戶想要閱覽泡茶區，區權會吵得不可開交。",
+      "options": [
+        {
+          "text": "提議先別花大錢裝潢，改成可移動家具的「彈性多功能空間」，試用半年看大家實際最常拿來幹嘛再定案",
+          "outcome": "省下大筆冤枉錢之餘，空間意外衍生出假日市集與電影夜等超棒的社區活動。",
+          "stats": {
+            "wealth": 12,
+            "health": 10,
+            "wisdom": 16,
+            "social": 12,
+            "morality": 8
+          },
+          "mbti": {
+            "E": 0,
+            "I": 1,
+            "S": 0,
+            "N": 0,
+            "T": 2,
+            "F": 0,
+            "J": 0,
+            "P": 2
+          },
+          "risk": 0,
+          "addFlag": "o_agile_neighbor"
+        },
+        {
+          "text": "主動擔任協調主持人，先讓兩邊說出核心需求，最後促成「隔音分區＋時段共用」的雙贏設計",
+          "outcome": "全體住戶高票通過這個折衷方案，社區氣氛變得無比溫暖，你成了大家最敬重的鄰居。",
+          "stats": {
+            "wealth": 6,
+            "health": 10,
+            "wisdom": 12,
+            "social": 18,
+            "morality": 14
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 2,
+            "J": 0,
+            "P": 0
+          },
+          "risk": 0,
+          "addFlag": "o_mediator"
+        },
+        {
+          "text": "協助管委會整理兩案的建置費、後續維護費與預估使用率表格，交由全體住戶按客觀數據投票",
+          "outcome": "情緒化的爭吵瞬間冷靜下來，大家心服口服地接受了最符合長期成本效益的決議。",
+          "stats": {
+            "wealth": 10,
+            "health": 10,
+            "wisdom": 16,
+            "social": 8,
+            "morality": 12
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 2,
+            "N": 0,
+            "T": 1,
+            "F": 0,
+            "J": 1,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "o_rational_neighbor"
+        }
+      ]
+    },
+    {
+      "id": "o4",
+      "stageIndex": 5,
+      "stage": "五、晚年與百歲傳承 (66 - 100歲)",
+      "age": 78,
+      "isMilestone": false,
+      "routeTag": null,
+      "requireFlag": null,
+      "excludeFlag": null,
+      "oejtsRef": "OEJTS-TF (共情傾聽 vs 拆解問題) / SN (分享經歷 vs 啟發視野)",
+      "title": "晚輩陷入人生低潮的深夜長談",
+      "description": "一位你很疼愛的晚輩剛經歷職涯與感情的雙重打擊，紅著眼眶來家裡找你吃飯，迷惘地問你：「人生是不是努力也沒用？」",
+      "options": [
+        {
+          "text": "笑著跟他分享自己三十歲時也曾跌得鼻青臉腫的故事，告訴他「拉長到八十年來看，這只是轉彎的起點」",
+          "outcome": "你豁達的格局瞬間打開了他的視野，他帶著滿眼星光離開，覺得未來又充滿了可能。",
+          "stats": {
+            "wealth": 4,
+            "health": 12,
+            "wisdom": 16,
+            "social": 14,
+            "morality": 12
+          },
+          "mbti": {
+            "E": 2,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 1,
+            "J": 0,
+            "P": 1
+          },
+          "risk": 0,
+          "addFlag": "o_storyteller"
+        },
+        {
+          "text": "先不急著講大道理，靜靜聽他把所有委屈說完，拍拍他的肩讓他知道無論如何都有人懂他",
+          "outcome": "他大哭一場後終於露出久違的笑容，說光是待在你身邊就重新找回了走下去的勇氣。",
+          "stats": {
+            "wealth": 4,
+            "health": 12,
+            "wisdom": 10,
+            "social": 18,
+            "morality": 16
+          },
+          "mbti": {
+            "E": 0,
+            "I": 1,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 2,
+            "J": 0,
+            "P": 0
+          },
+          "risk": 0,
+          "addFlag": "o_warm_elder"
+        },
+        {
+          "text": "溫和地幫他把眼前混在一起的煩惱拆成「能立刻改善的」和「只能放手的」，陪他寫下三個具體小目標",
+          "outcome": "原本覺得天塌下來的他瞬間冷靜下來，三個月後開心地跟你報喜說已經走出陰霾。",
+          "stats": {
+            "wealth": 8,
+            "health": 10,
+            "wisdom": 18,
+            "social": 10,
+            "morality": 12
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 1,
+            "N": 0,
+            "T": 1,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "o_wise_coach"
+        }
+      ]
+    },
+    {
+      "id": "o5",
+      "stageIndex": 5,
+      "stage": "五、晚年與百歲傳承 (66 - 100歲)",
+      "age": 86,
+      "isMilestone": false,
+      "routeTag": null,
+      "requireFlag": null,
+      "excludeFlag": null,
+      "oejtsRef": "OEJTS-JP (系統歸檔 vs 隨緣送出) / TF (情感紀念 vs 實用價值)",
+      "title": "八十六歲的生命斷捨離",
+      "description": "你開始整理一輩子累積的藏書、筆記、獎狀與旅行紀念品。看著滿屋子承載回憶的物品，你會怎麼安排它們的去處？",
+      "options": [
+        {
+          "text": "只留下少數真正觸動心弦的物件，其餘隨緣捐出，覺得「經歷留在腦海裡就夠了，身外之物越輕越好」",
+          "outcome": "卸下物質牽掛後，你感受到前所未有的輕盈與自由，心境如水般澄澈。",
+          "stats": {
+            "wealth": 6,
+            "health": 14,
+            "wisdom": 18,
+            "social": 6,
+            "morality": 14
+          },
+          "mbti": {
+            "E": 0,
+            "I": 1,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 0,
+            "P": 2
+          },
+          "risk": 0,
+          "addFlag": "o_minimalist"
+        },
+        {
+          "text": "製作一份清楚的物品清單與歸屬標籤，把有價值的資料捐給圖書館、資產文件整齊歸檔",
+          "outcome": "屋子變得清爽明亮，家人完全不用為未來的整理傷腦筋，讚嘆你一生始終如一的俐落。",
+          "stats": {
+            "wealth": 12,
+            "health": 12,
+            "wisdom": 14,
+            "social": 6,
+            "morality": 14
+          },
+          "mbti": {
+            "E": 0,
+            "I": 2,
+            "S": 2,
+            "N": 0,
+            "T": 0,
+            "F": 0,
+            "J": 1,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "o_organized_life"
+        },
+        {
+          "text": "邀老友與晚輩來家裡辦場「尋寶茶會」，每送出一樣小物件就順便講一段背後的故事",
+          "outcome": "每件紀念品都找到了懂它的人繼續陪伴，整個下午屋子裡充滿了歡笑與感動。",
+          "stats": {
+            "wealth": 4,
+            "health": 12,
+            "wisdom": 10,
+            "social": 18,
+            "morality": 14
+          },
+          "mbti": {
+            "E": 2,
+            "I": 0,
+            "S": 0,
+            "N": 0,
+            "T": 0,
+            "F": 1,
+            "J": 0,
+            "P": 0
+          },
+          "risk": 0,
+          "addFlag": "o_memory_sharer"
+        }
+      ]
+    },
+    {
+      "id": "o6",
+      "stageIndex": 5,
+      "stage": "五、晚年與百歲傳承 (66 - 100歲)",
+      "age": 92,
+      "isMilestone": false,
+      "routeTag": null,
+      "requireFlag": null,
+      "excludeFlag": null,
+      "oejtsRef": "OEJTS-IE (鏡頭前暢談 vs 文字訪談) / SN (真實細節 vs 人生哲思)",
+      "title": "九十二歲的跨世代紀錄片邀約",
+      "description": "幾位大學生正在拍攝「見證一個世紀的普通人」紀錄片，透過介紹找上你，希望能記錄你對這個時代變遷的看法。",
+      "options": [
+        {
+          "text": "不習慣面對鏡頭，但很樂意幫他們整理自己珍藏的歷史老照片與手寫日記作為幕後素材",
+          "outcome": "你提供的第一手真實細節讓這部片充滿歷史厚度，學生在片尾特別把你的名字列在致謝第一位。",
+          "stats": {
+            "wealth": 6,
+            "health": 12,
+            "wisdom": 16,
+            "social": 8,
+            "morality": 14
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 1,
+            "N": 0,
+            "T": 1,
+            "F": 0,
+            "J": 0,
+            "P": 0
+          },
+          "risk": -1,
+          "addFlag": "o_archivist"
+        },
+        {
+          "text": "欣然接受拍攝，對著鏡頭大方暢談自己這九十多年來的喜怒哀樂，順便跟學生打成一片",
+          "outcome": "紀錄片上映後大受好評，無數年輕觀眾留言說被你的生命力深深療癒。",
+          "stats": {
+            "wealth": 4,
+            "health": 12,
+            "wisdom": 12,
+            "social": 18,
+            "morality": 12
+          },
+          "mbti": {
+            "E": 0,
+            "I": 0,
+            "S": 0,
+            "N": 1,
+            "T": 0,
+            "F": 2,
+            "J": 0,
+            "P": 0
+          },
+          "risk": 1,
+          "addFlag": "o_star_elder"
+        },
+        {
+          "text": "答應受訪但要求不談個人豐功偉業，只聊聊「科技日新月異下，人性中哪些東西永遠不會變」",
+          "outcome": "你深邃而平靜的幾句話成為整部片的靈魂金句，引發了跨越世代的熱烈討論。",
+          "stats": {
+            "wealth": 4,
+            "health": 12,
+            "wisdom": 18,
+            "social": 10,
+            "morality": 14
+          },
+          "mbti": {
+            "E": 0,
+            "I": 1,
+            "S": 0,
+            "N": 1,
+            "T": 0,
+            "F": 2,
+            "J": 0,
+            "P": 2
+          },
+          "risk": 0,
+          "addFlag": "o_sage"
+        }
+      ]
+    }
+  ]
+};
+
+    // ==========================================
+    // 2. 16 型 MBTI 核心認知特質（無風險刻板標籤，搭配動態風險分析）
+    // ==========================================
+    const MBTI_PROFILES = {
+      INTJ: { name: "建築師 (Architect)", core: "你習慣跳脫當下情緒、從全局與長遠結構來思考問題。你重視獨立判斷與底層邏輯，一旦認定目標便會安靜而堅定地執行。" },
+      INTP: { name: "邏輯學家 (Logician)", core: "你對事物的本質抱有強烈好奇心，不輕易盲從世俗標準答案。比起表面和諧，你更在意推論是否嚴謹與內在邏輯是否自洽。" },
+      ENTJ: { name: "指揮官 (Commander)", core: "你具備清晰的目標導向與組織能力。面對複雜局面時，你擅長快速釐清優先順序、整合資源，並果斷推動事情往前進展。" },
+      ENTP: { name: "辯論家 (Debater)", core: "你思維敏捷、善於從不同角度切入問題。你不喜歡一成不變的框架，總能在看似僵局的情境中發掘新的可能性。" },
+      INFJ: { name: "提倡者 (Advocate)", core: "你內在擁有清晰而溫柔的價值原則。你在乎人與人之間的深層意義，常在背後默默思考如何讓身邊的人與環境變得更好。" },
+      INFP: { name: "調停者 (Mediator)", core: "你極度忠於內心的真誠與良善。即使面對現實世界的各種權衡，你依然努力守護心中的底線，不願違背自己的初心。" },
+      ENFJ: { name: "主人公 (Protagonist)", core: "你天生具備凝聚人心的感染力，擅長察覺他人的情緒與潛力，並樂於透過溝通與支持，讓團隊與身邊的人一起成長。" },
+      ENFP: { name: "競選者 (Campaigner)", core: "你對生命保有高度熱情與想像力，重視真摯的情感連結與自由探索，總能為平淡的日常帶來希望與創意火花。" },
+      ISTJ: { name: "物流師 (Logistician)", core: "你腳踏實地、重視承諾與秩序。面對人生的每個階段，你習慣依靠具體事實與一步一腳印的自律，建立可靠的生活基礎。" },
+      ISFJ: { name: "守衛者 (Defender)", core: "你細膩、務實且極具責任感。你總是在關鍵時刻默默照顧身邊重要的人，用實際行動為家人與朋友築起最安心的後盾。" },
+      ESTJ: { name: "總經理 (Executive)", core: "你重視效率、規則與具體成果。面對混亂或衝突時，你能迅速建立明確標準並負起責任，是大家眼中極具執行力的掌舵者。" },
+      ESFJ: { name: "執政官 (Consul)", core: "你熱心周到、重視群體和諧與人情溫度。你樂於付出並細心維繫每一段關係，總能讓身邊的人感受到歸屬與支持。" },
+      ISTP: { name: "鑑賞家 (Virtuoso)", core: "你冷靜務實、擅長在實戰中解決具體問題。你不愛空談抽象口號，遇到狀況時總能憑藉敏銳觀察力找到最直接有效的解方。" },
+      ISFP: { name: "探險家 (Adventurer)", core: "你重視當下的真實感受與內在自由，不喜歡被過度僵硬的規則束縛，習慣用溫柔而忠於自我的步調細細品味人生。" },
+      ESTP: { name: "企業家 (Entrepreneur)", core: "你對現實局勢極為敏銳，反應迅速且注重實際行動。面對突發狀況時，你總能冷靜看準當下最有利的切入點並立即執行。" },
+      ESFP: { name: "表演者 (Entertainer)", core: "你熱愛生活與人際互動，擅長活在當下並把正面能量帶給周圍的人，讓與你同行的人總能感受到生命的溫度與樂趣。" }
+    };
+
+    // ==========================================
+    // 3. 遊戲引擎狀態機
+    // ==========================================
+    let currentStory = JSON.parse(JSON.stringify(DEFAULT_STORY));
+    let currentStage = 1;
+    let stageQueue = [];
+    let stageQueueIdx = 0;
+    let playedIds = new Set();
+
+    let stats = {};
+    let mbti = {};
+    let flags = new Set();
+    let historyLog = [];
+    let riskScore = 0;
+    let lastResultData = null;
+
+    const STAT_META = [
+      { key: "wealth", label: "💰 財富", name: "財富與事業", color: "#fbbf24" },
+      { key: "health", label: "❤️ 健康", name: "身心健康", color: "#f87171" },
+      { key: "wisdom", label: "🧠 智慧", name: "智慧與眼界", color: "#38bdf8" },
+      { key: "social", label: "🤝 人際", name: "人際與情感", color: "#a78bfa" },
+      { key: "morality", label: "⚖️ 道德", name: "道德與初心", color: "#34d399" }
+    ];
+
+    function clamp(val, min = 0, max = 100) { return Math.max(min, Math.min(max, val)); }
+
+    function cryptoRand() {
+      if (window.crypto && window.crypto.getRandomValues) {
+        const buf = new Uint32Array(1);
+        window.crypto.getRandomValues(buf);
+        return buf[0] / 4294967296;
+      }
+      return Math.random();
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(cryptoRand() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    let lastPosProfile = [null, null, null];
+
+    function getOptionSignature(opt) {
+      const m = opt.mbti || {};
+      const topTrait = Object.entries(m).sort((a, b) => b[1] - a[1])[0];
+      return `${opt.risk ?? 0}_${topTrait && topTrait[1] > 0 ? topTrait[0] : "X"}`;
+    }
+
+    function smartShuffleOptions(options) {
+      let bestOrder = shuffle(options);
+      let bestOverlap = 999;
+      for (let attempt = 0; attempt < 12; attempt++) {
+        const candidate = shuffle(options);
+        let overlap = 0;
+        for (let i = 0; i < candidate.length; i++) {
+          const sig = getOptionSignature(candidate[i]);
+          if (lastPosProfile[i] && lastPosProfile[i] === sig) overlap += 2;
+          else if (lastPosProfile[i] && lastPosProfile[i].split("_")[0] === sig.split("_")[0]) overlap += 1;
+        }
+        if (overlap < bestOverlap) {
+          bestOverlap = overlap;
+          bestOrder = candidate;
+          if (overlap === 0) break;
+        }
+      }
+      lastPosProfile = bestOrder.map(getOptionSignature);
+      return bestOrder;
+    }
+
+    function normalizeEvents(events) {
+      return events.map((ev, idx) => {
+        let sIdx = ev.stageIndex;
+        if (!sIdx) {
+          const st = ev.stage || "";
+          if (st.includes("童年") || ev.age <= 12) sIdx = 1;
+          else if (st.includes("求學") || ev.age <= 22) sIdx = 2;
+          else if (st.includes("新鮮人") || st.includes("青壯年") || ev.age <= 38) sIdx = 3;
+          else if (st.includes("中年") || ev.age <= 65) sIdx = 4;
+          else sIdx = 5;
+        }
+        return { ...ev, stageIndex: sIdx, id: ev.id || `ext_${Date.now()}_${idx}` };
+      });
+    }
+
+    function updatePoolSummary() {
+      const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+      currentStory.events.forEach(ev => {
+        if (counts[ev.stageIndex] !== undefined) counts[ev.stageIndex]++;
+      });
+      const total = currentStory.events.length;
+      document.getElementById("poolStatsText").textContent =
+        `📊 題庫共 ${total} 題（童年 ${counts[1]}｜求學 ${counts[2]}｜職場 ${counts[3]}｜中年 ${counts[4]}｜晚年 ${counts[5]}）➔ 每輪抽 10 題至 100 歲`;
+      document.getElementById("scriptSourceBadge").textContent =
+        `${currentStory.title || "自訂劇本"}（${total} 題庫）`;
+    }
+
+    function resetToDefaultPool() {
+      currentStory = JSON.parse(JSON.stringify(DEFAULT_STORY));
+      updatePoolSummary();
+      const statusEl = document.getElementById("importStatus");
+      statusEl.style.color = "#38bdf8";
+      statusEl.textContent = "↺ 已恢復內建 v4 三選一大題庫。";
+    }
+
+    function handleFileUpload(event, mode) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const statusEl = document.getElementById("importStatus");
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          let raw = e.target.result.trim();
+          const match = raw.match(/\{[\s\S]*\}/);
+          if (match) raw = match[0];
+          const parsed = JSON.parse(raw);
+          if (!parsed.events || !Array.isArray(parsed.events) || parsed.events.length === 0) {
+            throw new Error("找不到有效的 events 陣列");
+          }
+          const incoming = normalizeEvents(parsed.events);
+
+          if (mode === "merge") {
+            const existingIds = new Set(currentStory.events.map(ev => ev.id));
+            let added = 0;
+            incoming.forEach(ev => {
+              if (!existingIds.has(ev.id)) {
+                currentStory.events.push(ev);
+                existingIds.add(ev.id);
+                added++;
+              }
+            });
+            currentStory.title = "混合擴充題庫 (Gemini + GPT)";
+            statusEl.style.color = "#34d399";
+            statusEl.textContent = `✅ 成功合併「${file.name}」，新增 ${added} 個新事件！目前總題庫共 ${currentStory.events.length} 題。`;
+          } else {
+            currentStory = {
+              title: parsed.title || file.name,
+              stageDrawCount: parsed.stageDrawCount || { 1: 2, 2: 1, 3: 2, 4: 2, 5: 1 },
+              events: incoming
+            };
+            statusEl.style.color = "#34d399";
+            statusEl.textContent = `✅ 已完全替換為「${currentStory.title}」，共 ${incoming.length} 個事件！`;
+          }
+          updatePoolSummary();
+        } catch (err) {
+          statusEl.style.color = "#f87171";
+          statusEl.textContent = `❌ JSON 格式解析失敗：${err.message}。`;
+        }
+        event.target.value = "";
+      };
+      reader.readAsText(file, "UTF-8");
+    }
+
+    function initGameState() {
+      stats = { wealth: 0, health: 0, wisdom: 0, social: 0, morality: 0 };
+      mbti = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+      flags = new Set();
+      playedIds = new Set();
+      historyLog = [];
+      riskScore = 0;
+      currentStage = 1;
+      stageQueue = [];
+      stageQueueIdx = 0;
+      lastPosProfile = [null, null, null];
+      document.getElementById("shareToast").textContent = "";
+    }
+
+    function buildStageQueue(stageNum) {
+      const drawLimit = (currentStory.stageDrawCount && currentStory.stageDrawCount[stageNum]) ?? 2;
+      const eligible = currentStory.events.filter(ev => {
+        if (ev.stageIndex !== stageNum) return false;
+        if (playedIds.has(ev.id)) return false;
+        if (ev.requireFlag && !flags.has(ev.requireFlag)) return false;
+        if (ev.excludeFlag && flags.has(ev.excludeFlag)) return false;
+        return true;
+      });
+
+      const milestones = eligible.filter(ev => ev.isMilestone);
+      const routeOrFlagEvents = shuffle(eligible.filter(ev => !ev.isMilestone && ev.requireFlag));
+      const normalPool = shuffle(eligible.filter(ev => !ev.isMilestone && !ev.requireFlag));
+
+      const selectedRandom = [...routeOrFlagEvents, ...normalPool].slice(0, drawLimit);
+      const combined = [...selectedRandom, ...milestones];
+      combined.sort((a, b) => (a.age || 0) - (b.age || 0));
+      return combined;
+    }
+
+    function advanceStageOrEvent() {
+      if (historyLog.length >= 10) {
+        showEnding();
+        return;
+      }
+      while (currentStage <= 5) {
+        if (stageQueueIdx < stageQueue.length) {
+          const ev = stageQueue[stageQueueIdx];
+          if ((!ev.requireFlag || flags.has(ev.requireFlag)) && (!ev.excludeFlag || !flags.has(ev.excludeFlag))) {
+            renderEvent(ev);
+            return;
+          }
+          stageQueueIdx++;
+        } else {
+          stageQueue = buildStageQueue(currentStage);
+          stageQueueIdx = 0;
+          if (stageQueue.length === 0) {
+            currentStage++;
+          } else {
+            renderEvent(stageQueue[0]);
+            return;
+          }
+        }
+      }
+      showEnding();
+    }
+
+    function startGame() {
+      initGameState();
+      document.getElementById("startScreen").classList.add("hidden");
+      document.getElementById("endScreen").classList.add("hidden");
+      document.getElementById("gameScreen").classList.remove("hidden");
+      renderStats();
+      stageQueue = buildStageQueue(1);
+      stageQueueIdx = 0;
+      advanceStageOrEvent();
+    }
+
+    function restartGame() { startGame(); }
+
+    function backToMenu() {
+      document.getElementById("gameScreen").classList.add("hidden");
+      document.getElementById("endScreen").classList.add("hidden");
+      document.getElementById("startScreen").classList.remove("hidden");
+      updatePoolSummary();
+    }
+
+    function renderStats() {
+      document.getElementById("statsBar").innerHTML = STAT_META.map(s => `
+        <div class="stat-item">
+          <div class="stat-label">
+            <span>${s.label}</span>
+            <span class="stat-val">${stats[s.key]} / 100</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width: ${stats[s.key]}%; background: ${s.color};"></div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function getActiveRouteText() {
+      if (flags.has("route_corp")) return "路線：🏢 大企業穩健線";
+      if (flags.has("route_startup")) return "路線：🚀 新創冒險線";
+      if (flags.has("route_expert")) return "路線：🎓 專業深造線";
+      return "路線：探索成長中";
+    }
+
+    function renderEvent(ev) {
+      document.getElementById("outcomeContainer").classList.add("hidden");
+      document.getElementById("optionsContainer").classList.remove("hidden");
+
+      document.getElementById("stageLabel").textContent = `${ev.stage} ｜ ${ev.age} 歲`;
+      document.getElementById("routeStatusLabel").textContent = getActiveRouteText();
+      document.getElementById("progressLabel").textContent = `第 ${historyLog.length + 1} / 10 題`;
+
+      const tagRow = document.getElementById("tagRow");
+      const tagsHtml = [];
+      if (ev.isMilestone) tagsHtml.push(`<span class="tag-pill tag-milestone">⭐ 關鍵里程碑</span>`);
+      if (ev.routeTag) tagsHtml.push(`<span class="tag-pill tag-route">${ev.routeTag}</span>`);
+      tagRow.innerHTML = tagsHtml.join("");
+
+      document.getElementById("eventTitle").textContent = ev.title;
+      document.getElementById("eventDesc").textContent = ev.description;
+
+      // 強化隨機洗牌：使用獨立亂數並避免連續兩題把同類風險/傾向選項排在同一位置（如中間 B）
+      const shuffledOptions = smartShuffleOptions(ev.options);
+      const optContainer = document.getElementById("optionsContainer");
+      optContainer.innerHTML = "";
+      shuffledOptions.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.innerHTML = `<span>${String.fromCharCode(65 + i)}. ${opt.text}</span><span style="color: var(--primary);">➔</span>`;
+        btn.onclick = () => selectOption(ev, opt);
+        optContainer.appendChild(btn);
+      });
+    }
+
+    function selectOption(ev, opt) {
+      playedIds.add(ev.id);
+
+      const chips = [];
+      STAT_META.forEach(s => {
+        const delta = (opt.stats && opt.stats[s.key]) ? opt.stats[s.key] : 0;
+        if (delta !== 0) {
+          stats[s.key] = clamp(stats[s.key] + delta);
+          chips.push(`<span class="chip ${delta > 0 ? 'chip-pos' : 'chip-neg'}">${s.label} ${delta > 0 ? '+' : ''}${delta}</span>`);
+        }
+      });
+
+      if (opt.mbti) {
+        Object.keys(opt.mbti).forEach(k => {
+          if (mbti[k] !== undefined) mbti[k] += opt.mbti[k];
+        });
+      }
+
+      if (typeof opt.risk === "number") riskScore += opt.risk;
+      if (opt.addFlag) flags.add(opt.addFlag);
+
+      historyLog.push({
+        age: ev.age,
+        title: ev.title,
+        routeTag: ev.routeTag || null,
+        choice: opt.text
+      });
+
+      renderStats();
+      document.getElementById("optionsContainer").classList.add("hidden");
+      document.getElementById("outcomeText").textContent = opt.outcome;
+      document.getElementById("deltaChips").innerHTML = chips.join("");
+      document.getElementById("outcomeContainer").classList.remove("hidden");
+    }
+
+    function nextEvent() {
+      stageQueueIdx++;
+      if (stageQueueIdx >= stageQueue.length) {
+        currentStage++;
+        stageQueue = [];
+        stageQueueIdx = 0;
+      }
+      advanceStageOrEvent();
+    }
+
+    // ==========================================
+    // 4. MBTI 與百歲深度剖析
+    // ==========================================
+    function calculateMBTI() {
+      return (mbti.E >= mbti.I ? "E" : "I") +
+             (mbti.S >= mbti.N ? "S" : "N") +
+             (mbti.T >= mbti.F ? "T" : "F") +
+             (mbti.J >= mbti.P ? "J" : "P");
+    }
+
+    function getRiskProfile() {
+      if (riskScore <= -2) {
+        return {
+          label: "🛡️ 穩健控管型（低風險偏好）",
+          short: "穩健低風險",
+          desc: "你在百歲歷程中展現出高度的風險意識與安全邊際思維。你不盲目追逐高波動豪賭，而是偏好透過紀律、規劃與可控步驟累積成果，這讓你的人生曲線平穩且少有致命失誤。"
+        };
+      }
+      if (riskScore >= 2) {
+        return {
+          label: "🔥 破局冒險型（高風險偏好）",
+          short: "破局高風險",
+          desc: "你在關鍵十字路口多次選擇跳出舒適圈、承擔不確定性以換取更大突破。你願意為理想或潛在回報承受壓力與波動，活出了一段張力十足、充滿故事性的人生。"
+        };
+      }
+      return {
+        label: "⚖️ 審時度勢型（平衡風險偏好）",
+        short: "審時度勢平衡",
+        desc: "你既不會過度保守而錯失良機，也不會盲目豪賭而失去底線。你懂得在不同人生階段權衡籌碼——該守成時穩紮穩打，該出手時果斷承擔，展現了極高的現實彈性。"
+      };
+    }
+
+    function calculateLifeEnding() {
+      const { wealth, health, wisdom, social, morality } = stats;
+      const total = wealth + health + wisdom + social + morality;
+
+      if (health <= 35 && wealth >= 80) {
+        return { title: "🥀 燃盡的星火（高壓成就結局）", desc: "你用極高的代價換來了亮眼的物質與事業高度，但在邁向百歲的後半程深刻體會到健康才是最珍貴的本錢。" };
+      }
+      if (flags.has("route_startup") && flags.has("cashed_out") && wealth >= 75) {
+        return { title: "🚀 獨角獸套現傳奇（新創致富結局）", desc: "你勇敢押注新創賽道並在關鍵時刻漂亮出場，實現財富自由的同時，也證明了你的眼光與執行力。" };
+      }
+      if (flags.has("route_expert") && wisdom >= 85) {
+        return { title: "🎓 跨世紀的專業宗師（權威傳承結局）", desc: "你選擇了一條需要漫長累積的專業深造之路，最終成為業界無可取代的定海神針，贏得跨世代的敬重。" };
+      }
+      if (flags.has("route_corp") && wealth >= 80 && morality >= 65) {
+        return { title: "👑 體制內的黃金掌舵者（大企業傳奇結局）", desc: "你在大企業的複雜賽局中步步高升，同時奇蹟般守住了做人的底線，成為無數後輩仰望的典範。" };
+      }
+      if (total >= 420 && Math.min(wealth, health, wisdom, social, morality) >= 65) {
+        return { title: "✨ 五維圓滿的百歲大師（全能傳奇結局）", desc: "極為罕見！你在這百年間將財富、健康、智慧、人際與初心都經營得恰到好處，活出了令人稱羨的圓滿人生。" };
+      }
+      if (wisdom >= 85 && flags.has("quiet_philosopher")) {
+        return { title: "📜 隱世的百歲思想家（智者傳承結局）", desc: "你不在乎世俗浮華，一輩子都在追尋事物的本質。你的文字與洞見跨越百年，靜靜啟發著下一個世代。" };
+      }
+      if (social >= 85 && morality >= 75) {
+        return { title: "🌟 萬人敬重的靈魂燈塔（溫暖傳奇結局）", desc: "你這輩子最大的資產不是數字，而是無數被你溫暖過的人心。你的百歲人生從不孤單，因為你曾是許多人的光。" };
+      }
+      if (morality >= 85) {
+        return { title: "🕊️ 堅守初心的清流（理想主義結局）", desc: "面對一次次現實誘惑與妥協壓力，你始終選擇了最坦蕩的路。這百年來，你每一晚都能心安理得地入睡。" };
+      }
+      if (health >= 80 && social >= 70) {
+        return { title: "🌿 歲月靜好的幸福生活家（平衡長壽結局）", desc: "你懂得在野心與生活之間畫下界線，擁有健康的身心與知心老友，平靜而豐盛地走完這百歲旅程。" };
+      }
+      if (wealth >= 80) {
+        return { title: "💼 穩健致富的實業贏家（財富自由結局）", desc: "靠著精準判斷與務實累積，你早早實現經濟自主，讓家人過上無憂生活，穩穩接住了時代紅利。" };
+      }
+      return { title: "🧭 寫實而真實的百歲英雄（初心平衡結局）", desc: "你的人生就像大多數真實的人一樣，有過妥協、有過權衡，但也曾為愛與原則勇敢過，是最有血有肉、無可複製的百年旅程。" };
+    }
+
+    function buildDeepAnalysis(code, profile, riskProfile) {
+      const sortedStats = [...STAT_META].sort((a, b) => stats[b.key] - stats[a.key]);
+      const top1 = sortedStats[0], top2 = sortedStats[1], low1 = sortedStats[sortedStats.length - 1];
+
+      let routeDesc = "你在 22 歲選擇了【大企業穩健線】，在組織與體制內磨練出紮實的協調能力。";
+      if (flags.has("route_startup")) routeDesc = "你在 22 歲選擇了【新創冒險線】，在高度變動的環境中鍛鍊出極強的開創與應變力。";
+      if (flags.has("route_expert")) routeDesc = "你在 22 歲選擇了【專業深造線】，選擇先沉澱硬實力，憑藉無可替代的專業站穩腳步。";
+
+      return `
+        <div class="analysis-section">
+          <strong>1. MBTI 核心認知特質（${code} ${profile.name}）：</strong>
+          ${profile.core}
+        </div>
+        <div class="analysis-section">
+          <strong>2. 實際決策風格與風險偏好（${riskProfile.short}）：</strong>
+          ${riskProfile.desc} 在同一個 ${code} 類型中，你呈現出偏向「${riskProfile.short}」的真實亞型，讓你的每次抉擇都與內在步調高度一致。
+        </div>
+        <div class="analysis-section">
+          <strong>3. 百歲五維取捨回顧：</strong>
+          ${routeDesc} 結算這段百歲旅程，你最優先守護的是<strong>「${top1.name}（${stats[top1.key]}分）」</strong>與<strong>「${top2.name}（${stats[top2.key]}分）」</strong>；為了換取這些珍視的價值，你在<strong>「${low1.name}（${stats[low1.key]}分）」</strong>上做出了最多讓步——這正是人生最真實的代價交換。
+        </div>
+      `;
+    }
+
+    function showEnding() {
+      document.getElementById("gameScreen").classList.add("hidden");
+      document.getElementById("endScreen").classList.remove("hidden");
+
+      const code = calculateMBTI();
+      const profile = MBTI_PROFILES[code] || MBTI_PROFILES.INTJ;
+      const riskProfile = getRiskProfile();
+      const ending = calculateLifeEnding();
+
+      document.getElementById("mbtiCode").textContent = code;
+      document.getElementById("mbtiName").textContent = profile.name;
+      document.getElementById("riskBadge").textContent = riskProfile.label;
+
+      const axesDef = [
+        ["E", "外向 E", "I", "內向 I"],
+        ["S", "實感 S", "N", "直覺 N"],
+        ["T", "思考 T", "F", "情感 F"],
+        ["J", "判斷 J", "P", "感知 P"]
+      ];
+      const axesPercents = axesDef.map(([k1, l1, k2, l2]) => {
+        const v1 = mbti[k1], v2 = mbti[k2], total = v1 + v2;
+        const p1 = total === 0 ? 50 : Math.round((v1 / total) * 100);
+        return { l1, l2, p1, p2: 100 - p1 };
+      });
+
+      document.getElementById("mbtiAxes").innerHTML = axesPercents.map(a => `
+        <div class="axis-row">
+          <div class="axis-labels">
+            <span class="${a.p1 >= a.p2 ? 'active' : ''}">${a.l1} (${a.p1}%)</span>
+            <span class="${a.p2 > a.p1 ? 'active' : ''}">(${a.p2}%) ${a.l2}</span>
+          </div>
+          <div class="axis-bar">
+            <div class="axis-left" style="width: ${a.p1}%"></div>
+            <div class="axis-right" style="width: ${a.p2}%"></div>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("endingTitle").textContent = ending.title;
+      document.getElementById("endingDesc").textContent = ending.desc;
+
+      document.getElementById("finalStatsSummary").innerHTML = STAT_META.map(s => `
+        <div style="display:flex; justify-content:space-between; font-size:0.88rem; margin-bottom:6px; color:#cbd5e1;">
+          <span>${s.label}</span>
+          <strong style="color:${s.color};">${stats[s.key]} / 100</strong>
+        </div>
+      `).join("");
+
+      document.getElementById("deepAnalysisContent").innerHTML = buildDeepAnalysis(code, profile, riskProfile);
+
+      document.getElementById("lifeLogList").innerHTML = historyLog.map((item, idx) => `
+        <div class="log-entry">
+          <strong>${idx + 1}. [${item.age}歲] ${item.title}</strong>
+          ${item.routeTag ? `<span style="color:#f472b6;">[${item.routeTag}]</span>` : ""}
+          ➔ 選擇：「${item.choice}」
+        </div>
+      `).join("");
+
+      lastResultData = { code, profileName: profile.name, riskProfile, ending, stats: { ...stats } };
+    }
+
+    // ==========================================
+    // 5. 分享功能（複製文案 + PNG 結果圖）
+    // ==========================================
+    function copyShareText() {
+      if (!lastResultData) return;
+      const d = lastResultData;
+      const text = [
+        `🎮 我剛玩完《人生模擬器：百歲十問》！`,
+        `🧠 無痕測出真實 MBTI：${d.code} ${d.profileName}`,
+        `🎯 決策風格：${d.riskProfile.short}`,
+        `🏆 百歲結局：${d.ending.title}`,
+        `📊 五維結算：💰財富 ${d.stats.wealth}｜❤️健康 ${d.stats.health}｜🧠智慧 ${d.stats.wisdom}｜🤝人際 ${d.stats.social}｜⚖️道德 ${d.stats.morality}`,
+        `快來測測你會活出什麼樣的百歲人生！`
+      ].join("\n");
+
+      navigator.clipboard.writeText(text).then(() => {
+        document.getElementById("shareToast").textContent = "✅ 已複製分享文案！可直接貼到 LINE / IG / Threads。";
+      }).catch(() => {
+        prompt("請手動複製以下分享文案：", text);
+      });
+    }
+
+    function downloadResultCard() {
+      if (!lastResultData) return;
+      const d = lastResultData;
+      const canvas = document.getElementById("shareCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const grad = ctx.createLinearGradient(0, 0, 900, 560);
+      grad.addColorStop(0, "#0f172a");
+      grad.addColorStop(1, "#1e1b4b");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 900, 560);
+
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(20, 20, 860, 520);
+
+      ctx.fillStyle = "#38bdf8";
+      ctx.font = "bold 24px 'Microsoft JhengHei', sans-serif";
+      ctx.fillText("人生模擬器：百歲十問 × 無痕 MBTI 剖析", 50, 72);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 76px 'Microsoft JhengHei', sans-serif";
+      ctx.fillText(d.code, 50, 165);
+
+      ctx.fillStyle = "#a5b4fc";
+      ctx.font = "bold 28px 'Microsoft JhengHei', sans-serif";
+      ctx.fillText(d.profileName, 280, 140);
+
+      ctx.fillStyle = "#34d399";
+      ctx.font = "bold 20px 'Microsoft JhengHei', sans-serif";
+      ctx.fillText(`決策風格：${d.riskProfile.short}`, 280, 175);
+
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "bold 28px 'Microsoft JhengHei', sans-serif";
+      ctx.fillText(`🏆 ${d.ending.title}`, 50, 235);
+
+      let y = 285;
+      STAT_META.forEach(s => {
+        const val = d.stats[s.key];
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "bold 20px 'Microsoft JhengHei', sans-serif";
+        ctx.fillText(`${s.label}  ${val} / 100`, 50, y);
+
+        ctx.fillStyle = "#334155";
+        ctx.fillRect(260, y - 16, 560, 18);
+
+        ctx.fillStyle = s.color;
+        ctx.fillRect(260, y - 16, Math.max(8, (val / 100) * 560), 18);
+        y += 42;
+      });
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "16px 'Microsoft JhengHei', sans-serif";
+      ctx.fillText("國立中央大學 AI 人工智慧導論專題 ｜ 0→100 歲十問結算卡", 50, 515);
+
+      const link = document.createElement("a");
+      link.download = `人生模擬器結果_${d.code}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      document.getElementById("shareToast").textContent = "✅ 已下載專屬結果分享圖 (PNG)！";
+    }
+
+    updatePoolSummary();
+  </script>
+</body>
+</html>
